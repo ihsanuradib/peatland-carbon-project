@@ -272,7 +272,7 @@
         <div class="text">Feasible as a peat rewetting project with revegetation (Verra WRC + ARR). Recommended for a full feasibility study.</div>
         <div style="font-size:14.5px;color:var(--ink2)">Four conditions decide whether it can be developed:</div>
         <ol style="font-size:14.5px;margin-top:6px">
-          <li><b>Additionality:</b> <span data-v="folu_elig_pct"></span> of the project area lies in a FOLU Net Sink 2030 plan unit. The project has to go beyond what that plan already commits.</li>
+          <li><b>Additionality:</b> <span data-v="folu_elig_pct"></span> of the project area lies in a FOLU Net Sink 2030 plan unit for peat restoration (RO 10). The government already plans to restore this land, so the project has to go beyond what that plan commits.</li>
           <li><b>Fire:</b> all of the project area is rated high or very high for fire, so fire control is built into the carbon design.</li>
           <li><b>Drainage evidence:</b> only <span data-v="reach1000"></span> of the project area is within 1 km of a mapped canal. The drained share has to be confirmed from imagery and dipwells.</li>
           <li><b>Rights holders:</b> utilisation permits and community land use have to be checked before a project proponent is named.</li>
@@ -361,7 +361,7 @@
           <td>All eligible land is designated forest estate, outside released and tenure-settlement land. <span data-v="sf_elig"></span> ha overlaps social forestry permits.</td>
           <td>Check of utilisation permits (PBPH) and the social forestry allocation map, which can only be viewed.</td></tr>
         <tr><td><a href="#risk">Additionality</a></td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Key risk</span></td>
-          <td><span data-v="folu_elig_pct"></span> of the eligible land lies in FOLU Net Sink plan code RO 10; <span data-v="elig_deep_pct"></span> is peat 3 m or deeper, where restoration is a legal duty.</td>
+          <td><span data-v="folu_elig_pct"></span> of the eligible land lies in FOLU Net Sink plan RO 10, peat restoration; <span data-v="elig_deep_pct"></span> is peat 3 m or deeper, where restoration is a legal duty.</td>
           <td>Evidence that the plan is not funded or carried out at this site; a nesting agreement with the ministry.</td></tr>
         <tr><td><a href="#risk">Permanence (fire)</a></td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Key risk</span></td>
           <td>All eligible land is rated high (<span data-v="elig_high_pct"></span>) or very high (<span data-v="elig_vh_pct"></span>) for fire; <span data-v="elig_edge_pct"></span> is within 1 km of farmland.</td>
@@ -411,7 +411,7 @@
         <div class="so"><b>State forest estate</b>, with <span data-v="sf_elig"></span> ha of social forestry and <span data-v="np_elig"></span> ha of national park to resolve.</div></div></li>
       <li><div class="sn">5</div><div><div class="st"><a href="#risk">Additionality and permanence screen</a></div>
         <p>Overlap with the FOLU Net Sink 2030 operational plan, legally protected deep peat, fire classes and a 1 km farmland buffer.</p>
-        <div class="so">Plan unit RO 10 covers <b><span data-v="folu_elig_pct"></span></b> of the eligible land; all of it is high or very-high fire risk.</div></div></li>
+        <div class="so">Plan unit RO 10 (peat restoration) covers <b><span data-v="folu_elig_pct"></span></b> of the eligible land; all of it is high or very-high fire risk.</div></div></li>
       <li><div class="sn">6</div><div><div class="st"><a href="#credits">Carbon accounting</a></div>
         <p>Eligible area × IPCC Tier 1 emission factors for drained and rewetted peat, under three scenarios for response, leakage and buffer.</p>
         <div class="so"><b><span data-v="cr_low"></span>–<span data-v="cr_high"></span> Mt CO₂e</b> of credits per year.</div></div></li>
@@ -609,13 +609,13 @@
     <div class="grid2" style="margin-top:16px">
       <div class="card">
         <h3 style="margin-top:0"><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Additionality</span></h3>
-        <p><b><span data-v="folu_elig"></span> ha (<span data-v="folu_elig_pct"></span>)</b> of the eligible land sits in FOLU Net Sink 2030 operational plan
-          code RO 10. Across the whole box, the plan covers <span data-v="folu_pct"></span> of the land.</p>
+        <p><b><span data-v="folu_elig"></span> ha (<span data-v="folu_elig_pct"></span>)</b> of the eligible land sits in FOLU Net Sink 2030 plan
+          RO 10, <i>Pelaksanaan Restorasi Gambut</i> (peat restoration), which is the same activity this project proposes. Across the whole box, the plan covers <span data-v="folu_pct"></span> of the land.</p>
         <p><span data-v="elig_deep_pct"></span> of the eligible land is peat 3 m or deeper. Indonesian peat regulation (PP 71/2014 as amended by PP 57/2016)
           already requires damaged peat in the protection function to be restored.</p>
         <p>The project therefore has to show regulatory surplus: the duty is not enforced or funded here, and the plan has no budget at this site.
-          It also has to be nested in national accounting so the same tonnes are not counted twice. The meaning of code RO 10 must be checked
-          against the plan decree (SK.168/2022).</p>
+          It also has to be nested in national accounting so the same tonnes are not counted twice. RO 10 is one of the 12 operational plans
+          in the provincial FOLU Net Sink work plans (Rencana Kerja Sub Nasional), which implement Ministerial Decree SK.168/MENLHK/PKTL/PLA.1/2/2022.</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0"><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Permanence</span></h3>
@@ -634,7 +634,7 @@
       <thead><tr><th>Risk</th><th>Rating</th><th>Spatial signal</th><th>Mitigation</th></tr></thead>
       <tbody>
         <tr><td>Peat fire reverses carbon gains</td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>High</span></td><td><span data-v="elig_vh_pct"></span> of the eligible land is in the very-high fire class</td><td>Rewet very-high areas first, fire brigades, hotspot alerts, buffer</td></tr>
-        <tr><td>Double counting with FOLU Net Sink 2030</td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>High</span></td><td>RO 10 covers <span data-v="folu_elig_pct"></span> of the eligible land</td><td>Engage the ministry early, nest the project, document the funding gap</td></tr>
+        <tr><td>Double counting with FOLU Net Sink 2030</td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>High</span></td><td>RO 10 (peat restoration) covers <span data-v="folu_elig_pct"></span> of the eligible land</td><td>Engage the ministry early, nest the project, document the funding gap</td></tr>
         <tr><td>Drained share smaller than assumed</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>Only <span data-v="reach1000"></span> of the eligible land is within 1 km of a mapped canal</td><td>Canal inventory from imagery, dipwells, InSAR subsidence</td></tr>
         <tr><td>Tenure and permit overlaps</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>Social forestry and park overlaps; permit maps view-only</td><td>Visual permit check, partnerships with rights holders</td></tr>
         <tr><td>Hydrology extends beyond the box</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>The dome continues past the study boundary</td><td>Use the official peat hydrological unit (KHG) as the design boundary</td></tr>
@@ -775,7 +775,7 @@
             Informed Consent process before design. It must cover how canal blocking affects transport and farming, and how carbon revenue is shared.</p>
           <p><b>Financial model.</b> Costs of <span data-v="blocks_lo"></span> to <span data-v="blocks_hi"></span> canal blocks, revegetation, fire management, MRV and
             validation, against carbon price scenarios. The output is a break-even price and the investment needed.</p>
-          <p><b>Regulatory.</b> Confirm the FOLU Net Sink codes, the permit route and the national registry steps.</p>
+          <p><b>Regulatory.</b> Ask the provincial FOLU Net Sink team whether RO 10 restoration is scheduled or funded at this site, then confirm the permit route and the national registry steps.</p>
           <p><b>Documents.</b> Project Idea Note, then the VCS Project Description and validation.</p>
         </div>
         <p class="note">The peat dome continues outside the study box. Once the hydrological unit is mapped, a grouped project or a larger landscape design could add area.</p>
@@ -857,7 +857,8 @@
         <li>Verra. VM0007, VM0047, VM0048, VM0036; <i>AFOLU Non-Permanence Risk Tool</i>; VCS Standard.</li>
         <li>Cochran, W.G. (1977). <i>Sampling Techniques</i>, 3rd ed.</li>
         <li>Winrock International. <i>Standard Operating Procedures for Terrestrial Carbon Measurement</i>.</li>
-        <li>Ministry of Environment and Forestry (2022). <i>Rencana Operasional Indonesia's FOLU Net Sink 2030</i>.</li>
+        <li>Ministry of Environment and Forestry (2022). Decree SK.168/MENLHK/PKTL/PLA.1/2/2022 on <i>Indonesia's FOLU Net Sink 2030 for Climate Change Control</i>, and <i>Rencana Operasional Indonesia's FOLU Net Sink 2030</i>.</li>
+        <li>Ministry of Forestry. <i>Rencana Kerja Sub Nasional Indonesia's FOLU Net Sink 2030</i> map layer (Renja FOLU 2030, 1:250,000), Geoportal Planologi.</li>
       </ul>
     </details>
   </div>

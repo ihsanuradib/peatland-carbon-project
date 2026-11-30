@@ -20,7 +20,7 @@ Created by M Ihsanur Adib.
 | Eligible rewetting area | ≈ 104,000 ha of drained shrub peat inside the forest estate |
 | Net emission reduction | 20.4 t CO₂e/ha/yr (IPCC 2013 Wetlands Supplement, Tier 1) |
 | Indicative credits | 0.54 to 1.45 Mt CO₂e/yr (central 0.97) after leakage and buffer |
-| Key risks | Additionality (75% of the eligible land in a FOLU Net Sink 2030 plan area), fire, drainage evidence |
+| Key risks | Additionality (75% of the eligible land in FOLU Net Sink 2030 plan RO 10, peat restoration), fire, drainage evidence |
 | Field design | 67 biomass plots, 24 dipwell transects (120 dipwells), located and exported |
 
 ## What the report contains
