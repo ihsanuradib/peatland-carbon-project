@@ -1,0 +1,5 @@
+stratum,area_ha,weight,mean_tCha,sd_tCha,neyman_raw,plots_final
+Forest,94500,0.26,140,48,29.9,30
+Shrub and open swamp,155500,0.429,45,22,22.6,23
+Plantation,78500,0.216,38,18,9.3,10
+Agriculture,34300,0.095,25,14,3.2,4

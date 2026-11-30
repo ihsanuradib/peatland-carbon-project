@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overlay Viewer - Tropical Peatland Carbon Project</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+<script src="data/layers.js"></script>
+<style>
+  :root{--bg:#0a0e1a;--panel:#0f1628;--card:#121a30;--line:#1c2740;--text:#e8eaf0;
+        --muted:#9aa3b8;--accent:#00d4aa;--accent2:#4f8ef7;--warn:#f5a623}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:'DM Sans',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+  #app{display:flex;height:100vh;overflow:hidden}
+  #side{width:340px;flex:0 0 340px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+  #side header{padding:16px 18px;border-bottom:1px solid var(--line)}
+  #side header h1{font-size:16px;font-weight:700}
+  #side header p{font-size:12px;color:var(--muted);margin-top:3px}
+  #mode{font-size:11px;margin-top:6px;font-weight:600}
+  .tools{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .row input[type=range]{flex:1}
+  #search{width:100%;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+  .btn{font-size:12px;background:var(--card);border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:7px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  #layers{flex:1;overflow-y:auto;padding:6px 10px 30px}
+  .group{margin-top:10px}
+  .group>.glabel{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:700;padding:8px 6px 4px;display:flex;align-items:center;gap:7px}
+  .lyr{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+  .lyr:hover{background:var(--card)}
+  .lyr input{accent-color:var(--accent);width:15px;height:15px}
+  .lyr .sw{width:11px;height:11px;border-radius:3px;flex:0 0 11px;opacity:.85}
+  .lyr .nm{flex:1;line-height:1.3}
+  .lyr .st{font-size:10px;color:var(--muted);white-space:nowrap}
+  .lyr.loading .st::before{content:'loading…';color:var(--accent2)}
+  .lyr.error .st::before{content:'error';color:#ff6b6b}
+  .lyr .live{color:var(--warn)}
+  #mapwrap{flex:1;position:relative}
+  #map{position:absolute;inset:0}
+  #count{position:absolute;top:12px;right:12px;z-index:600;background:rgba(15,22,40,.9);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--muted)}
+  #count b{color:var(--accent)}
+  #notice{position:absolute;top:12px;left:12px;right:150px;z-index:650;background:rgba(40,28,10,.96);border:1px solid var(--warn);
+        border-radius:9px;padding:10px 12px;font-size:12.5px;color:#ffe6bf;display:none;gap:10px;align-items:flex-start}
+  #notice.show{display:flex}
+  #notice .x{margin-left:auto;cursor:pointer;color:#ffe6bf;font-size:16px;line-height:1}
+  .leg-src{font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:5px;margin-top:2px}
+  .leaflet-popup-content-wrapper{background:var(--card);color:var(--text);border:1px solid var(--line)}
+  .leaflet-popup-tip{background:var(--card)}
+  .leaflet-popup-content{font-size:12.5px;max-height:280px;overflow:auto}
+  .leaflet-popup-content b{color:var(--accent)}
+  .leaflet-bar a{background:var(--card);color:var(--text);border-color:var(--line)}
+  .hint{font-size:11px;color:var(--muted);padding:0 6px}
+  #legend{position:absolute;bottom:14px;left:14px;z-index:600;max-height:60%;overflow-y:auto;display:flex;flex-direction:column;gap:8px;width:236px}
+  .legbox{background:rgba(15,22,40,.95);border:1px solid var(--line);border-radius:9px}
+  .leg-h{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);font-weight:600;color:var(--accent);font-size:12px}
+  .leg-x{cursor:pointer;color:var(--muted);font-size:16px;line-height:1}
+  .leg-x:hover{color:#ff6b6b}
+  .leg-b{padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+  .leg-i{display:flex;align-items:center;gap:8px}
+  .leg-i img{width:18px;height:18px;object-fit:contain;background:#ffffff22;border-radius:2px;flex:0 0 18px}
+  .leg-i .sw{width:14px;height:14px;border-radius:3px;flex:0 0 14px}
+  .leg-i span{color:var(--text);line-height:1.2}
+  .leg-b a{color:var(--accent2)}
+  @media(max-width:760px){#side{width:260px;flex-basis:260px}#legend{width:190px}#notice{right:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <header>
+      <h1><i class="fas fa-layer-group" style="color:var(--accent)"></i> Overlay Viewer</h1>
+      <p>Tropical Peatland Carbon Project · Kemenhut &amp; BIG layers clipped to the Area of Interest</p>
+      <div id="mode"></div>
+    </header>
+    <div class="tools">
+      <input id="search" placeholder="Filter layers…">
+      <label class="switch"><input type="checkbox" id="clip" checked> Clip to boundary (mask outside)</label>
+      <div class="row"><span><i class="fas fa-adjust"></i></span>
+        <input type="range" id="opacity" min="0" max="100" value="70"><span id="opval">70%</span></div>
+      <div class="row" style="gap:6px">
+        <button class="btn" id="clearAll"><i class="fas fa-eraser"></i> Clear all</button>
+        <button class="btn" id="fit"><i class="fas fa-expand"></i> Fit AOI</button>
+        <select id="basemap" class="btn" style="flex:1">
+          <option value="imagery">Satellite</option>
+          <option value="topo">Topographic</option>
+          <option value="dark">Dark</option>
+          <option value="osm">OpenStreetMap</option>
+        </select>
+      </div>
+      <p class="hint">Number = cached layer (instant, with hectares inside the AOI). <span style="color:var(--warn)">live</span> = drawn straight from the Kemenhut / BIG server. Click a feature to identify it.</p>
+    </div>
+    <div id="layers"></div>
+  </div>
+  <div id="mapwrap">
+    <div id="count"><b id="active">0</b> layers active</div>
+    <div id="notice">
+      <i class="fas fa-triangle-exclamation" style="color:var(--warn);margin-top:2px"></i>
+      <div id="noticeText"></div>
+      <span class="x" onclick="document.getElementById('notice').classList.remove('show')">&times;</span>
+    </div>
+    <div id="legend"></div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+/* rectangular Area of Interest from the catalogue (data/layers.js) */
+const AOI = (window.LAYER_CATALOGUE && window.LAYER_CATALOGUE.aoi) || {name:"Area of Interest", bbox:[0,0,0,0]};
+const [AX0, AY0, AX1, AY1] = AOI.bbox;
+const BOUNDARY = {type:"FeatureCollection", features:[{type:"Feature", properties:{name:AOI.name},
+  geometry:{type:"Polygon", coordinates:[[[AX0,AY0],[AX1,AY0],[AX1,AY1],[AX0,AY1],[AX0,AY0]]]}}]};
+/* layer catalogue: data/layers.js (shared with the Python scripts) */
+const CAT = window.LAYER_CATALOGUE || {sources:{}, groups:[]};
+const LAYERS = {};
+CAT.groups.forEach(g=>g.layers.forEach(l=>{
+  const src=CAT.sources[l.src]||{};
+  l.url=`${src.base}/${l.service}/MapServer`; l.srcLabel=src.label||l.src; LAYERS[l.id]=l;
+}));
+
+/* offline-data registries (filled by data/sigap/*.js via <script> injection) */
+const LOCALDATA = {}, PENDING = {}; let MANIFEST = null;
+window.SIGAP_REGISTER = function(id, fc){ LOCALDATA[id]=fc; if(PENDING[id]){PENDING[id]();delete PENDING[id];} };
+window.SIGAP_MANIFEST = function(arr){ MANIFEST = arr; };
+
+const PALETTE=["#00d4aa","#4f8ef7","#f5a623","#e0518a","#9b59f7","#2ecc71","#ff6b6b","#f7c948","#1ab5b5","#7ec8ff","#c084fc","#ff9f43","#5ad1a5","#d96fa0"];
+function colorFor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return PALETTE[h%PALETTE.length];}
+
+const map = L.map("map",{center:[(AY0+AY1)/2,(AX0+AX1)/2],zoom:10,zoomControl:true});
+map.createPane("sigap"); map.getPane("sigap").style.zIndex=350;
+map.createPane("mask");  map.getPane("mask").style.zIndex=410;
+map.createPane("bound"); map.getPane("bound").style.zIndex=420;
+
+const basemaps={
+  imagery:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri"}),
+  topo:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri"}),
+  dark:L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"CARTO"}),
+  osm:L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"OSM"}),
+};
+let baseLayer=basemaps.imagery.addTo(map);
+document.getElementById("basemap").onchange=e=>{map.removeLayer(baseLayer);baseLayer=basemaps[e.target.value].addTo(map);baseLayer.bringToBack();};
+
+const boundLayer=L.geoJSON(BOUNDARY,{pane:"bound",style:{color:"#00d4aa",weight:2.5,fill:false},
+  onEachFeature:(f,l)=>l.bindTooltip(f.properties.name||"Area of Interest",{sticky:true})}).addTo(map);
+map.fitBounds(boundLayer.getBounds(),{padding:[20,20]});
+
+const world=[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]];
+const holes=BOUNDARY.features.map(f=>f.geometry.coordinates[0]);
+let mask=L.geoJSON({type:"Feature",geometry:{type:"Polygon",coordinates:[world,...holes]}},
+  {pane:"mask",interactive:false,style:{stroke:false,fillColor:"#0a0e1a",fillOpacity:1}}).addTo(map);
+document.getElementById("clip").onchange=e=>{e.target.checked?mask.addTo(map):map.removeLayer(mask);};
+
+const active={}; let globalOpacity=0.7;
+const elActive=document.getElementById("active"), legendHost=document.getElementById("legend");
+function refreshCount(){elActive.textContent=Object.values(active).filter(l=>map.hasLayer(l)).length;}
+const failedSources=new Set();
+function showNotice(srcLabel){
+  failedSources.add(srcLabel);
+  document.getElementById("noticeText").innerHTML=`Some live layers could not be loaded from <b>${[...failedSources].join("</b> / <b>")}</b>. `+
+    `The government map server may be slow or temporarily offline - try again later. Cached layers (with a number) keep working.`;
+  document.getElementById("notice").classList.add("show");
+}
+
+/* ---------- popup ---------- */
+/* place / admin names and decree numbers are never shown (keep in sync with scripts/geoservices.py) */
+const HIDDEN_FIELD_RE=/^(wadm\w*|wiad\w*|nama_(prov|kab|kec|desa|ld|kelompok|kth|lembaga)\w*|n?prov(insi)?|kab(upaten)?|kec(amatan)?|desa|kelurahan|bpdas\w*|nupt|nkws|namobj|lokasi|kode_(prov|kab|kec|desa)\w*|kd\w*pum|kdpkab|kd\w*bps|no_?sk\w*|nosk\w*|tgl_?sk\w*|tglsk\w*)$/i;
+/* live identify returns field ALIASES ("Nama wilayah administrasi Kabupaten/Kota", "Kode PUM Provinsi") */
+const HIDDEN_ALIAS_RE=/(provinsi|propinsi|kabupaten|kecamatan|kelurahan|\bdesa\b|wilayah administrasi|\blokasi\b|nama objek|\bnomor sk\b|\bno\.? ?sk\b|tanggal sk|\bbpdas\b|\bupt\b)/i;
+function hiddenKey(k,hide){const b=k.replace(/^.*\./,"").toLowerCase();
+  return HIDDEN_FIELD_RE.test(b)||HIDDEN_ALIAS_RE.test(k)||hide.has(b);}
+function propsTable(p,def){
+  const hide=new Set(((def||{}).hide||[]).map(h=>h.toLowerCase()));
+  const ks=Object.keys(p||{}).filter(k=>p[k]!=null&&String(p[k]).trim()!==""&&!hiddenKey(k,hide)).slice(0,20);
+  if(!ks.length)return "<i>no attributes</i>";
+  return "<table>"+ks.map(k=>`<tr><td style="color:#9aa3b8;padding-right:8px">${k}</td><td><b>${p[k]}</b></td></tr>`).join("")+"</table>";
+}
+
+/* ---------- legend ---------- */
+function removeLegend(s){const b=document.getElementById("leg_"+s);if(b)b.remove();}
+function legendBox(s,name){
+  let box=document.getElementById("leg_"+s);
+  if(!box){box=document.createElement("div");box.className="legbox";box.id="leg_"+s;legendHost.appendChild(box);}
+  box.innerHTML=`<div class="leg-h"><span>${name}</span><span class="leg-x" data-s="${s}">&times;</span></div><div class="leg-b">…</div>`;
+  return box;
+}
+legendHost.addEventListener("click",e=>{const x=e.target.closest(".leg-x");if(!x)return;
+  const cb=document.querySelector('#row_'+x.dataset.s+' input');if(cb){cb.checked=false;cb.dispatchEvent(new Event("change"));}});
+
+/* ---------- OFFLINE vector layer ---------- */
+function catColorMap(cats){const m={};cats.forEach((c,i)=>m[c]=PALETTE[i%PALETTE.length]);return m;}
+function renderLocal(s,name){
+  const d=LOCALDATA[s], field=d.field, areas=(d.areas||[]), base=colorFor(s);
+  const cmap=catColorMap(areas.map(a=>a.cat));
+  const colOf=f=>{const v=field?String(f.properties[field]).trim():null; return (v&&cmap[v])||base;};
+  const styleFn=f=>{const c=colOf(f);return {color:c,weight:1,fillColor:c,fillOpacity:globalOpacity*0.55,opacity:globalOpacity};};
+  const lyr=L.geoJSON(d,{pane:"sigap",style:styleFn,
+    pointToLayer:(f,ll)=>{const c=colOf(f);return L.circleMarker(ll,{pane:"sigap",radius:4,color:c,weight:1,fillColor:c,fillOpacity:globalOpacity});},
+    onEachFeature:(f,l)=>l.bindPopup(propsTable(f.properties))});
+  lyr._sigapStyle=styleFn;
+  active[s]=lyr; lyr.addTo(map);
+  document.getElementById("row_"+s).className="lyr ok";
+  const box=legendBox(s,name), tot=d.total_ha||0;
+  let html="";
+  if(areas.length){
+    areas.slice(0,14).forEach(a=>{const c=cmap[a.cat]||base, pct=tot?(100*a.ha/tot).toFixed(0):"";
+      html+=`<div class="leg-i"><span class="sw" style="background:${c}"></span><span>${a.cat||"(all)"} - ${a.ha.toLocaleString()} ha${pct?` · ${pct}%`:""}</span></div>`;});
+    html+=`<div class="leg-i" style="margin-top:4px;border-top:1px solid var(--line);padding-top:5px"><span class="sw" style="background:transparent"></span><span><b>Total ≈ ${tot.toLocaleString()} ha</b> in AOI</span></div>`;
+  }else{
+    const n=(d.features||[]).length;
+    html=`<div class="leg-i"><span class="sw" style="background:${base}"></span><span>${n} features${tot?` · ≈${tot.toLocaleString()} ha`:""} · cached</span></div>`;
+  }
+  const def=LAYERS[s]||{};
+  html+=`<div class="leg-src">${d.source||def.srcLabel||""} · cached ${d.fetched||""}${d.field?` · by <code>${d.field}</code>`:""}</div>`;
+  box.querySelector(".leg-b").innerHTML=html;
+  refreshCount();
+}
+function loadLocal(s,name){
+  if(LOCALDATA[s]){renderLocal(s,name);return;}
+  document.getElementById("row_"+s).className="lyr loading";
+  legendBox(s,name);
+  const sc=document.createElement("script"); sc.src=`data/sigap/${s}.js`;
+  PENDING[s]=()=>renderLocal(s,name);
+  sc.onerror=()=>{delete PENDING[s];document.getElementById("row_"+s).className="lyr";removeLegend(s);loadLive(s,name);};
+  document.body.appendChild(sc);
+}
+
+/* ---------- LIVE dynamic layer (streamed from the Kemenhut / BIG server) ---------- */
+function loadLive(s,name){
+  const def=LAYERS[s]; if(!def) return;
+  const opts={url:def.url,pane:"sigap",opacity:globalOpacity,useCors:true};
+  if(def.layer!=null) opts.layers=[def.layer];          // one sub-layer of a multi-layer service (BIG)
+  const lyr=L.esri.dynamicMapLayer(opts);
+  const row=document.getElementById("row_"+s);
+  lyr.on("loading",()=>row.className="lyr loading");
+  lyr.on("load",()=>row.className="lyr ok");
+  lyr.on("requesterror",()=>{row.className="lyr error";showNotice(def.srcLabel);});
+  lyr.bindPopup((err,fc)=>err?"<i>This service is view-only: the server does not allow identify.</i>"
+    :(fc.features&&fc.features.length?propsTable(fc.features[0].properties,def):"<i>no feature here</i>"));
+  active[s]=lyr; lyr.addTo(map);
+  const box=legendBox(s,name), src=`<div class="leg-src">${def.srcLabel} · live</div>`;
+  fetch(`${def.url}/legend?f=json`).then(r=>r.json()).then(j=>{
+    let h="";(j.layers||[]).filter(ly=>def.layer==null||ly.layerId===def.layer).forEach(ly=>(ly.legend||[]).slice(0,20).forEach(it=>{
+      h+=`<div class="leg-i"><img src="data:${it.contentType};base64,${it.imageData}"><span>${it.label||ly.layerName||""}</span></div>`;}));
+    box.querySelector(".leg-b").innerHTML=(h||"<i>no legend</i>")+src;
+  }).catch(()=>{box.querySelector(".leg-b").innerHTML="<i>legend unavailable</i>"+src;});
+  refreshCount();
+}
+
+/* ---------- toggle ---------- */
+function toggle(s,name,local,on){
+  if(on){ local ? loadLocal(s,name) : loadLive(s,name); }
+  else if(active[s]){ map.removeLayer(active[s]); document.getElementById("row_"+s).className="lyr"; removeLegend(s); }
+  refreshCount();
+}
+
+/* ---------- build sidebar from manifest (offline) merged with catalogue ---------- */
+function buildSidebar(){
+  const localSet={}, counts={};
+  if(MANIFEST){ MANIFEST.forEach(m=>{const id=m.id||m.service; if(LAYERS[id]){localSet[id]=true;counts[id]=m.count;}}); }
+  const nLocal=Object.keys(localSet).length, nAll=Object.keys(LAYERS).length;
+  document.getElementById("mode").innerHTML = nLocal
+    ? `<span style="color:var(--accent)"><i class="fas fa-database"></i> ${nLocal} cached + ${nAll-nLocal} live layers</span>`
+    : `<span style="color:var(--warn)"><i class="fas fa-bolt"></i> Live mode - run 05_download_sigap_layers.py to cache layers</span>`;
+
+  const host=document.getElementById("layers"); host.innerHTML="";
+  CAT.groups.forEach(grp=>{
+    const g=document.createElement("div"); g.className="group";
+    g.innerHTML=`<div class="glabel"><i class="fas fa-folder-open"></i> ${grp.group}</div>`;
+    grp.layers.forEach(def=>{
+      const name=def.name, s=def.id, local=!!localSet[s], col=colorFor(s);
+      const row=document.createElement("label"); row.className="lyr"; row.id="row_"+s;
+      row.dataset.name=(name+" "+s+" "+def.srcLabel).toLowerCase();
+      row.title=`${def.srcLabel} - ${def.service}${def.layer!=null?` (layer ${def.layer})`:""}`;
+      const tag = local ? `<span class="st">${counts[s]??""}</span>` : `<span class="st live">live</span>`;
+      row.innerHTML=`<input type="checkbox"><span class="sw" style="background:${col}"></span><span class="nm">${name}</span>${tag}`;
+      row.querySelector("input").onchange=e=>toggle(s,name,local,e.target.checked);
+      g.appendChild(row);
+    });
+    host.appendChild(g);
+  });
+}
+
+/* try to load the offline manifest, then build */
+(function(){
+  const sc=document.createElement("script"); sc.src="data/sigap/manifest.js";
+  sc.onload=buildSidebar; sc.onerror=buildSidebar;   // build either way
+  document.body.appendChild(sc);
+})();
+
+/* ---------- controls ---------- */
+document.getElementById("opacity").oninput=e=>{
+  globalOpacity=e.target.value/100; document.getElementById("opval").textContent=e.target.value+"%";
+  Object.values(active).forEach(l=>{
+    if(l._sigapStyle) l.setStyle(l._sigapStyle);
+    else if(l.setOpacity) l.setOpacity(globalOpacity);
+  });
+};
+document.getElementById("clearAll").onclick=()=>document.querySelectorAll("#layers input:checked").forEach(c=>{c.checked=false;c.dispatchEvent(new Event("change"));});
+document.getElementById("fit").onclick=()=>map.fitBounds(boundLayer.getBounds(),{padding:[20,20]});
+document.getElementById("search").oninput=e=>{const q=e.target.value.toLowerCase();
+  document.querySelectorAll(".lyr").forEach(r=>{r.style.display=r.dataset.name&&r.dataset.name.includes(q)?"":(q?"none":"");});};
+</script>
+</body>
+</html>

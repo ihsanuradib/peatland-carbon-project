@@ -1,0 +1,5 @@
+Project area: 362,800 ha
+Area-weighted mean C density: 66.3 t C/ha
+Allowable error: 6.63 t C/ha (10% @ 95% CI)
+Required plots (Cochran): 65
+Final plots after 3/stratum floor (Neyman): 67

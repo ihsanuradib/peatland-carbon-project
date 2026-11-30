@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tropical Peatland Carbon Project | Feasibility Assessment</title>
+<meta name="description" content="Feasibility assessment of a drained tropical peat landscape in Indonesia as a peat rewetting and revegetation carbon project (Verra VCS, WRC with ARR): eligibility, drainage, land status, fire risk, indicative credits and MRV design. Created by M Ihsanur Adib.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script defer src="data/dashboard/summary.js"></script>
+<script defer src="data/dashboard/geo.js"></script>
+<style>
+  :root{
+    color-scheme: light;
+    --page:#f4f3ef; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#7c7b76; --line:#e2e0da;
+    --head:#0a0e1a; --head2:#121a30; --accent:#00d4aa; --link:#0b6e5d;
+    --blue:#2a78d6; --blue-l:#86b6ef; --orange:#eb6834; --aqua:#1baf7a; --green:#008300;
+    --yellow:#eda100; --violet:#6250d6; --neutral:#a3a29b; --neutral-l:#d6d5cf;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:64px}
+  body{background:var(--page);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+  a{color:var(--link)}
+  b,strong{font-weight:700}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header.top{background:var(--head);color:#e8eaf0;padding:44px 0 34px}
+  .eyebrow{font-family:'Space Mono',monospace;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:700}
+  h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:10px 0 8px}
+  .subtitle{font-size:19px;color:#c9cfdd}
+  .docmeta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:13.5px;color:#9aa3b8}
+  .docmeta span b{color:#e8eaf0;font-weight:500}
+  .snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:22px;background:#2a3654;border:1px solid #2a3654;border-radius:12px;overflow:hidden}
+  .snap div{background:var(--head2);padding:13px 15px}
+  .snap .k{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:#9aa3b8;font-weight:700}
+  .snap .v{font-size:15px;color:#e8eaf0;margin-top:4px;line-height:1.35}
+  .snap .v b{color:var(--accent);font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:9px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #2a3654;color:#e8eaf0;background:var(--head2);cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#04231c;border-color:var(--accent)}
+
+  /* nav */
+  nav.toc{position:sticky;top:0;z-index:1000;background:rgba(252,252,251,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  nav.toc a{flex:0 0 auto;padding:13px 10px;font-size:13.5px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+  nav.toc a:hover,nav.toc a.on{color:var(--ink);border-bottom-color:var(--blue)}
+
+  /* sections */
+  section{padding:46px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h2{font-family:'Fraunces',serif;font-size:clamp(24px,3vw,32px);line-height:1.2;margin:6px 0 10px}
+  h3{font-size:16.5px;margin:22px 0 8px}
+  .lead{font-size:17px;color:var(--ink2);max-width:780px}
+  p+p{margin-top:10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+  .sec-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:30px;margin-top:20px;align-items:start}
+  .sticky{position:sticky;top:64px}
+  .finding{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:14px 0;color:var(--ink)}
+  .finding.warn{border-left-color:var(--warning)}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  ul.clean{list-style:none}
+  ul.clean li{padding-left:18px;position:relative;margin:6px 0}
+  ul.clean li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--neutral)}
+
+  /* verdict + KPIs */
+  .verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:18px}
+  .verdict .call{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--good);border-radius:12px;padding:20px 22px}
+  .verdict .call .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .verdict .call .text{font-family:'Fraunces',serif;font-size:23px;line-height:1.25;margin:6px 0 10px}
+  .verdict ol{padding-left:20px}
+  .verdict ol li{margin:5px 0}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .kpi .n{font-family:'Fraunces',serif;font-size:26px;line-height:1.1}
+  .kpi .n small{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink2);font-weight:500;white-space:nowrap}
+  .kpi .l{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.35}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* scorecard */
+  .score{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:14.5px}
+  .score th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);background:#f8f7f4}
+  .score td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  .score tr:last-child td{border-bottom:none}
+  .score td:first-child{font-weight:700;width:21%}
+  .score td:nth-child(2){width:15%;white-space:nowrap}
+  .score td:nth-child(4){width:22%;color:var(--ink2);font-size:13.5px}
+  .score a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--neutral)}
+  .rating{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px}
+  .rating i{font-size:15px}
+  .r-good i{color:var(--good)} .r-warn i{color:var(--warning)} .r-risk i{color:var(--serious)} .r-na i{color:var(--neutral)}
+  .tally{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 10px;font-size:14px;color:var(--ink2)}
+
+  /* maps */
+  .mapbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .map{height:470px;background:#ecebe6}
+  .mapcap{padding:11px 14px 13px;border-top:1px solid var(--line)}
+  .mapcap .t{font-weight:700;font-size:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:13px;color:var(--ink2)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:0 0 auto}
+  .sw.line{height:3px;border-radius:2px}
+  .sw.outline{background:transparent!important;border:2px solid var(--blue)}
+  .sw.dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 0 0 3px #bdbcb6}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12.5px;padding:5px 10px;border-radius:16px;border:1px solid var(--line);background:#f4f3ef;color:var(--ink2);cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .leaflet-container{font-family:'DM Sans',sans-serif}
+  .leaflet-tooltip{font-size:12.5px;border-radius:6px}
+
+  /* bar lists */
+  .bars{margin-top:8px}
+  .bl-row{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr) 92px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+  .bl-label{color:var(--ink);line-height:1.3}
+  .bl-label small{display:block;color:var(--muted);font-size:12px}
+  .bl-track{height:16px;background:#efeee9;border-radius:0 4px 4px 0}
+  .bl-bar{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+  .bl-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .bl-val small{display:block;color:var(--muted);font-size:11.5px}
+  .stack{display:flex;height:20px;gap:2px;margin:6px 0 4px}
+  .stack div{height:100%}
+  .stack div:first-child{border-radius:4px 0 0 4px}
+  .stack div:last-child{border-radius:0 4px 4px 0}
+  .stack-row{margin:10px 0}
+  .stack-row .h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+
+  /* tables */
+  table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  table.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+  table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tablewrap{overflow-x:auto}
+  .boxed{background:var(--surface);border:1px solid var(--line)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+  .tag.done{border-color:var(--good);color:#0a6e0a}
+  .tag.ready{border-color:var(--blue);color:#1c5cab}
+
+  /* analysis steps */
+  ol.steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:20px}
+  ol.steps li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+  ol.steps .sn{font-family:'Space Mono',monospace;font-weight:700;color:var(--blue);font-size:17px;line-height:1.3}
+  ol.steps .st{font-weight:700}
+  ol.steps .st a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--neutral)}
+  ol.steps p{font-size:14px;color:var(--ink2);margin-top:4px}
+  ol.steps .so{font-size:14px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  ol.steps .so b{color:var(--link)}
+
+  #type table{min-width:720px}
+
+  /* conclusion */
+  .concl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:16px;align-items:start}
+  .concl .card{border-left:4px solid var(--good)}
+  .concl .card+.card{border-left:1px solid var(--line)}
+  dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 16px;font-size:14.5px}
+  dl.facts dt{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.8px;padding-top:2px}
+  dl.facts dd{margin:0}
+
+  /* credits */
+  .chart{width:100%;height:auto;display:block;margin-top:6px}
+  .chart text{font-family:'DM Sans',sans-serif;font-size:11px;fill:var(--ink2)}
+  .calc label{display:block;font-size:13.5px;margin-top:12px}
+  .calc label span{float:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .calc input[type=range]{width:100%;margin-top:4px;accent-color:var(--orange)}
+  .calc .out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .calc .out div{background:#f4f3ef;border-radius:10px;padding:10px 12px}
+  .calc .out b{font-family:'Fraunces',serif;font-size:22px;display:block}
+  .calc .out small{color:var(--ink2);font-size:12.5px}
+
+  #tip{position:fixed;pointer-events:none;z-index:2000;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;max-width:280px;line-height:1.4;opacity:0;transition:opacity .08s}
+  footer{padding:30px 0 60px;font-size:13px;color:var(--ink2)}
+  footer p{margin:6px 0}
+  details.methods summary{cursor:pointer;font-weight:700;font-size:16px;padding:10px 0}
+
+  @media (max-width:900px){
+    .sec-grid,.grid2,.verdict,.concl{grid-template-columns:1fr}
+    .snap{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sticky{position:static}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .map{height:380px}
+    .score td:nth-child(4),.score th:nth-child(4){display:none}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .score td:first-child{width:auto}
+    .score td:nth-child(2){white-space:normal}
+    .bl-row{grid-template-columns:minmax(90px,36%) minmax(0,1fr) 80px}
+    .snap{grid-template-columns:1fr}
+    ol.steps{grid-template-columns:1fr}
+    dl.facts{grid-template-columns:1fr;gap:2px}
+    dl.facts dd{margin-bottom:8px}
+  }
+  @media print{
+    nav.toc,.actions,.leaflet-control-container,.chips{display:none!important}
+    header.top{background:#fff;color:#000;padding:10px 0}
+    .subtitle,.docmeta,.docmeta span b,.snap .k,.snap .v,.snap .v b{color:#333}
+    .snap,.snap div{background:#fff;border-color:#ccc}
+    body{background:#fff;font-size:12px}
+    section{padding:18px 0}
+    .mapbox,.card,table{break-inside:avoid}
+    .sticky{position:static}
+    .map{height:340px}
+    details.methods{display:block}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Feasibility assessment · Tropical peat · Verra VCS</div>
+    <h1>Tropical Peatland Carbon Project</h1>
+    <div class="subtitle">Site feasibility and project type for a drained tropical peat dome in Indonesia</div>
+    <div class="docmeta">
+      <span>Created by <b>M Ihsanur Adib</b></span>
+    </div>
+    <div class="snap">
+      <div><div class="k">Feasibility</div><div class="v"><b>Feasible</b>, subject to four conditions</div></div>
+      <div><div class="k">Project type</div><div class="v">Peat rewetting with revegetation (Verra WRC + ARR)</div></div>
+      <div><div class="k">Project area</div><div class="v"><b data-v="eligible"></b> ha of drained peat</div></div>
+      <div><div class="k">Indicative credits</div><div class="v"><b data-v="cr_mid"></b> Mt CO₂e per year</div></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="#conclusion"><i class="fas fa-flag-checkered"></i> Conclusion</a>
+      <a class="btn" href="overlay_viewer.html"><i class="fas fa-layer-group"></i> Explore all 55 map layers</a>
+      <button class="btn" type="button" onclick="printReport()"><i class="fas fa-file-pdf"></i> Print / save as PDF</button>
+      <a class="btn" href="https://github.com/ihsanuradib/peatland-carbon-project" target="_blank" rel="noopener"><i class="fab fa-github"></i> Data &amp; code</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#summary">Summary</a>
+    <a href="#type">Project type</a>
+    <a href="#scorecard">Scorecard</a>
+    <a href="#analysis">Spatial analysis</a>
+    <a href="#carbon">Carbon</a>
+    <a href="#pressures">Drivers</a>
+    <a href="#eligibility">Eligibility</a>
+    <a href="#tenure">Land status</a>
+    <a href="#credits">Credits</a>
+    <a href="#risk">Additionality &amp; risk</a>
+    <a href="#cobenefits">Biodiversity</a>
+    <a href="#mrv">MRV</a>
+    <a href="#conclusion">Conclusion</a>
+    <a href="#methods">Methods</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================================================ SUMMARY -->
+<section id="summary">
+  <div class="wrap">
+    <div class="kicker">1 · Executive summary</div>
+    <h2>A feasible peat rewetting project, with additionality and fire as the deciding risks</h2>
+    <p class="lead">The study area is a drained tropical peat dome. Peat covers <b data-v="peat"></b> ha, most of it 3 to 5 m deep, and holds
+      far more carbon than the vegetation on top of it. Three-quarters of the land is no longer forest. Canals have lowered the water table,
+      and the exposed peat keeps oxidising and is prone to fire. The assessment identifies <b data-v="eligible"></b> ha of drained shrub peat
+      inside the state forest estate where blocking canals and replanting can cut emissions by about <b data-v="ef_net"></b> t CO₂e per hectare per year.</p>
+
+    <div class="verdict">
+      <div class="call">
+        <div class="label">Conclusion</div>
+        <div class="text">Feasible as a peat rewetting project with revegetation (Verra WRC + ARR). Recommended for a full feasibility study.</div>
+        <div style="font-size:14.5px;color:var(--ink2)">Four conditions decide whether it can be developed:</div>
+        <ol style="font-size:14.5px;margin-top:6px">
+          <li><b>Additionality:</b> <span data-v="folu_elig_pct"></span> of the project area lies in a FOLU Net Sink 2030 plan unit. The project has to go beyond what that plan already commits.</li>
+          <li><b>Fire:</b> all of the project area is rated high or very high for fire, so fire control is built into the carbon design.</li>
+          <li><b>Drainage evidence:</b> only <span data-v="reach1000"></span> of the project area is within 1 km of a mapped canal. The drained share has to be confirmed from imagery and dipwells.</li>
+          <li><b>Rights holders:</b> utilisation permits and community land use have to be checked before a project proponent is named.</li>
+        </ol>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="n"><span data-v="eligible"></span> <small>ha</small></div><div class="l">Eligible rewetting area</div><div class="s"><span data-v="eligible_pct_aoi"></span> of the study area</div></div>
+        <div class="kpi"><div class="n"><span data-v="cr_mid"></span> <small>Mt/yr</small></div><div class="l">CO₂e credits per year, central case</div><div class="s">range <span data-v="cr_low"></span> to <span data-v="cr_high"></span></div></div>
+        <div class="kpi"><div class="n"><span data-v="cr30_mid"></span> <small>Mt</small></div><div class="l">Credits over a 30-year crediting period</div><div class="s">range <span data-v="cr30_low"></span> to <span data-v="cr30_high"></span></div></div>
+        <div class="kpi"><div class="n"><span data-v="peat"></span> <small>ha</small></div><div class="l">Peat in the study area (<span data-v="peat_pct"></span>)</div><div class="s"><span data-v="deep"></span> ha is 3 m deep or more</div></div>
+        <div class="kpi"><div class="n"><span data-v="stock_lo"></span>–<span data-v="stock_hi"></span> <small>Mt C</small></div><div class="l">Carbon stored in the peat</div><div class="s">indicative, before field cores</div></div>
+        <div class="kpi"><div class="n"><span data-v="plots"></span> + <span data-v="dipwells"></span></div><div class="l">Biomass plots + dipwells located for the field campaign</div><div class="s"><span data-v="transects"></span> water-table transects</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PROJECT TYPE -->
+<section id="type">
+  <div class="wrap">
+    <div class="kicker">2 · Project type</div>
+    <h2>Peat rewetting with revegetation is the project type that fits this land</h2>
+    <p class="lead">The emissions here come from drained peat, not from forest being cleared. Credits therefore come from raising the
+      water table and restoring vegetation on the drained peat. Each zone of the landscape was matched to the Verra activity it can support.</p>
+    <div class="tablewrap" style="margin-top:18px">
+    <table class="t boxed">
+      <thead><tr><th>Zone</th><th>Activity</th><th>Verra project type and methodology</th><th>Role in the project</th></tr></thead>
+      <tbody>
+        <tr><td><b>Drained shrub and open peat, state forest estate</b><br><small style="color:var(--muted)"><span data-v="eligible"></span> ha</small></td>
+          <td>Block canals to raise the water table; replant native swamp species where natural regrowth fails</td>
+          <td>Wetland Restoration and Conservation (WRC), Restoring Wetland Ecosystems (RWE), combined with ARR<br><small style="color:var(--muted)">VM0007 peat modules + VM0047</small></td>
+          <td><span class="rating r-good"><i class="fas fa-circle-check"></i>Core project, phase 1</span></td></tr>
+        <tr><td><b>Forest on peat</b><br><small style="color:var(--muted)"><span data-v="protect"></span> ha</small></td>
+          <td>Keep the wet core of the dome undrained and free of fire</td>
+          <td>WRC, Conservation of Intact Wetlands (CIW), or REDD<br><small style="color:var(--muted)">VM0007 peat modules / VM0048</small></td>
+          <td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Later component</span><br><small style="color:var(--muted)">Needs a proven threat; no official deforestation 2020–2024</small></td></tr>
+        <tr><td><b>Farmed peat</b><br><small style="color:var(--muted)"><span data-v="farmed"></span> ha</small></td>
+          <td>Higher water tables with wet-tolerant crops (paludiculture)</td>
+          <td>RWE, or Agricultural Land Management (ALM)</td>
+          <td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Second phase</span><br><small style="color:var(--muted)">Displaces farming; <span data-v="farmed_pptpkh_pct"></span> in tenure settlement</small></td></tr>
+        <tr><td><b>Shrub peat outside the forest estate</b><br><small style="color:var(--muted)"><span data-v="excluded_rewet"></span> ha</small></td>
+          <td>Not proposed</td><td>Not proposed</td>
+          <td><span class="rating r-na"><i class="fas fa-circle-minus"></i>Excluded</span><br><small style="color:var(--muted)">Includes released and tenure-settlement land</small></td></tr>
+        <tr><td><b>Mineral soil, water and settlement</b><br><small style="color:var(--muted)"><span data-v="mineral"></span> ha</small></td>
+          <td>Not proposed</td><td>Not proposed</td>
+          <td><span class="rating r-na"><i class="fas fa-circle-minus"></i>Excluded</span><br><small style="color:var(--muted)">Little soil carbon</small></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div class="finding"><b>Why rewetting and not REDD.</b> Official deforestation maps show no forest loss inside the area for 2020 to 2024, and
+        three-quarters of the land is already non-forest. Drained shrub peat emits about <span data-v="ef_base"></span> t CO₂e per hectare per year
+        and keeps emitting while the canals stay open. Raising the water table is the activity that stops it.</div>
+      <div class="finding"><b>Why revegetation is combined with rewetting.</b> Verra requires planting on drained peat to be combined with rewetting,
+        because the peat under the trees keeps emitting. Combined with rewetting, revegetation adds biomass carbon and restores swamp forest cover.
+        Land cleared in the ten years before the project start cannot count towards the ARR credits.</div>
+    </div>
+    <p class="note">VM0007 (v1.8, 2024) holds Verra's current baseline and monitoring modules for tropical peat. Verra is developing a
+      dedicated Methodology for Tropical Peatland Conservation and Restoration that will replace them, and the project would adopt it if it is
+      approved before validation. A Climate, Community and Biodiversity (CCB) label can be added (Section 11).</p>
+  </div>
+</section>
+
+<!-- ============================================================ SCORECARD -->
+<section id="scorecard">
+  <div class="wrap">
+    <div class="kicker">3 · Feasibility scorecard</div>
+    <h2>Five criteria are strengths; additionality and fire are the key risks</h2>
+    <p class="lead">Eleven criteria cover the carbon, the land, the risks, measurement and co-benefits. Each rating rests on the spatial
+      evidence available at desk-study stage. The community and financial criteria stay open until field and cost data exist.</p>
+    <div class="tally" id="tally"></div>
+    <div class="tablewrap">
+    <table class="score">
+      <thead><tr><th>Criterion</th><th>Rating</th><th>Spatial evidence</th><th>Evidence still needed</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#carbon">Carbon at stake</a></td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Strength</span></td>
+          <td><span data-v="peat"></span> ha of peat (<span data-v="peat_pct"></span>), <span data-v="deep"></span> ha of it 3 m or deeper, storing an indicative <span data-v="stock_lo"></span> to <span data-v="stock_hi"></span> Mt C.</td>
+          <td>Peat cores for depth, bulk density and carbon content.</td></tr>
+        <tr><td><a href="#eligibility">Eligible area and shape</a></td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Strength</span></td>
+          <td><span data-v="eligible"></span> ha of drained shrub peat inside the forest estate. <span data-v="patch_10k_pct"></span> of it lies in blocks over 10,000 ha; the largest is <span data-v="patch_largest"></span> ha.</td>
+          <td>Land cleared in the last 10 years, found by the 2015–2025 change analysis, would drop out of the revegetation credits.</td></tr>
+        <tr><td><a href="#pressures">Drainage baseline</a></td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Needs work</span></td>
+          <td><span data-v="km_total"></span> km of canals and ditches are mapped, but only <span data-v="reach1000"></span> of the eligible land is within 1 km of one.</td>
+          <td>Canal inventory from high-resolution imagery, dipwell readings, subsidence data.</td></tr>
+        <tr><td><a href="#tenure">Land tenure</a></td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Needs work</span></td>
+          <td>All eligible land is designated forest estate, outside released and tenure-settlement land. <span data-v="sf_elig"></span> ha overlaps social forestry permits.</td>
+          <td>Check of utilisation permits (PBPH) and the social forestry allocation map, which can only be viewed.</td></tr>
+        <tr><td><a href="#risk">Additionality</a></td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Key risk</span></td>
+          <td><span data-v="folu_elig_pct"></span> of the eligible land lies in FOLU Net Sink plan code RO 10; <span data-v="elig_deep_pct"></span> is peat 3 m or deeper, where restoration is a legal duty.</td>
+          <td>Evidence that the plan is not funded or carried out at this site; a nesting agreement with the ministry.</td></tr>
+        <tr><td><a href="#risk">Permanence (fire)</a></td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Key risk</span></td>
+          <td>All eligible land is rated high (<span data-v="elig_high_pct"></span>) or very high (<span data-v="elig_vh_pct"></span>) for fire; <span data-v="elig_edge_pct"></span> is within 1 km of farmland.</td>
+          <td>Burn-scar history; a funded fire-management plan; the VCS non-permanence risk score.</td></tr>
+        <tr><td><a href="#risk">Leakage</a></td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Strength</span></td>
+          <td>Farmed peat is left out of the crediting area. The eligible land is unproductive shrub, so little activity is displaced.</td>
+          <td>Field evidence of fire-based farming or fishing inside the shrub peat.</td></tr>
+        <tr><td><a href="#mrv">MRV feasibility</a></td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Strength</span></td>
+          <td><span data-v="plots"></span> biomass plots and <span data-v="transects"></span> dipwell transects are designed and located. Satellite monitoring covers land cover, fire and wetness.</td>
+          <td>A pilot survey for real variances; a check that sites can be reached.</td></tr>
+        <tr><td><a href="#cobenefits">Biodiversity co-benefits</a></td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Strength</span></td>
+          <td>7 protected species mapped, 2 of them Critically Endangered. A national park reaches into the area.</td>
+          <td>Field surveys and a High Conservation Value assessment.</td></tr>
+        <tr><td><a href="#next">Community and FPIC</a></td><td><span class="rating r-na"><i class="fas fa-circle-question"></i>Not assessed</span></td>
+          <td>No field data. Rights holders to engage include social forestry groups (<span data-v="sf"></span> ha of permits) and landholders on farmed peat.</td>
+          <td>Stakeholder mapping and a Free, Prior and Informed Consent process.</td></tr>
+        <tr><td><a href="#next">Financial viability</a></td><td><span class="rating r-na"><i class="fas fa-circle-question"></i>Not assessed</span></td>
+          <td>No cost data yet. The main cost drivers are sized from the maps: <span data-v="blocks_lo"></span> to <span data-v="blocks_hi"></span> canal blocks and <span data-v="eligible"></span> ha of fire management.</td>
+          <td>Cost model and carbon price scenarios.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SPATIAL ANALYSIS -->
+<section id="analysis">
+  <div class="wrap">
+    <div class="kicker">4 · Spatial analysis</div>
+    <h2>Seven overlay analyses take the landscape from national maps to a project design</h2>
+    <p class="lead">The assessment is built from 14 national map layers (Ministry of Forestry and BIG), the OpenStreetMap canal network and
+      IPCC emission factors. Every layer was clipped to the study area and measured in an equal-area projection. The analyses run in sequence:
+      each one narrows the landscape down, from where the carbon is to the land that can be credited, the credits it yields and the field
+      network that will measure them.</p>
+    <ol class="steps">
+      <li><div class="sn">1</div><div><div class="st"><a href="#carbon">Peat carbon stock</a></div>
+        <p>Depth classes from the national peat map, multiplied by area, mid-depth, bulk density and carbon content.</p>
+        <div class="so"><b><span data-v="stock_lo"></span>–<span data-v="stock_hi"></span> Mt C</b> in the peat, mostly in a dome 3 to 5 m deep.</div></div></li>
+      <li><div class="sn">2</div><div><div class="st"><a href="#pressures">Emission drivers</a></div>
+        <p>Land cover on peat (1:50,000), canal and ditch network with density and distance to the nearest channel, and fire vulnerability classes.</p>
+        <div class="so">Drained, burned <b>shrub peat</b> is the main source. Mapped canals reach <span data-v="reach1000"></span> of it within 1 km.</div></div></li>
+      <li><div class="sn">3</div><div><div class="st"><a href="#eligibility">Eligibility screen</a></div>
+        <p>Sequential overlay and subtraction: peat, then non-forest cover, then forest estate, minus released and tenure-settlement land.</p>
+        <div class="so"><b><span data-v="eligible"></span> ha</b> in <span data-v="patch_count"></span> patches; <span data-v="patch_10k_pct"></span> lies in blocks over 10,000 ha.</div></div></li>
+      <li><div class="sn">4</div><div><div class="st"><a href="#tenure">Land status</a></div>
+        <p>Overlap of the eligible land with the forest estate, social forestry permits and national park zoning.</p>
+        <div class="so"><b>State forest estate</b>, with <span data-v="sf_elig"></span> ha of social forestry and <span data-v="np_elig"></span> ha of national park to resolve.</div></div></li>
+      <li><div class="sn">5</div><div><div class="st"><a href="#risk">Additionality and permanence screen</a></div>
+        <p>Overlap with the FOLU Net Sink 2030 operational plan, legally protected deep peat, fire classes and a 1 km farmland buffer.</p>
+        <div class="so">Plan unit RO 10 covers <b><span data-v="folu_elig_pct"></span></b> of the eligible land; all of it is high or very-high fire risk.</div></div></li>
+      <li><div class="sn">6</div><div><div class="st"><a href="#credits">Carbon accounting</a></div>
+        <p>Eligible area × IPCC Tier 1 emission factors for drained and rewetted peat, under three scenarios for response, leakage and buffer.</p>
+        <div class="so"><b><span data-v="cr_low"></span>–<span data-v="cr_high"></span> Mt CO₂e</b> of credits per year.</div></div></li>
+      <li><div class="sn">7</div><div><div class="st"><a href="#mrv">MRV network</a></div>
+        <p>Stratified random biomass plots with Neyman allocation, and dipwell transects laid perpendicular to the canals.</p>
+        <div class="so"><b><span data-v="plots"></span> plots and <span data-v="dipwells"></span> dipwells</b> located and exported for the field team.</div></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ CARBON -->
+<section id="carbon">
+  <div class="wrap">
+    <div class="kicker">5 · Carbon at stake</div>
+    <h2>A deep peat dome stores far more carbon than the vegetation above it</h2>
+    <div class="sec-grid">
+      <div>
+        <p>The national peat map places <b data-v="peat"></b> ha of peat inside the study box, <b data-v="peat_pct"></b> of the area.
+          Most of it is one dome 3 to 5 m deep, with shallower peat along the rivers and a small core deeper than 5 m.</p>
+        <h3>Peat area by depth class</h3>
+        <div class="bars" id="bars-peat"></div>
+        <div class="finding"><b><span data-v="stock_lo"></span> to <span data-v="stock_hi"></span> million t C</b> are stored in the peat
+          (central <span data-v="stock_mid"></span> Mt C, about <span data-v="stock_co2"></span> billion t CO₂e). Biomass in the remaining forest
+          adds only a few percent to this.</div>
+        <p class="note">Area of each depth class × mid-depth × bulk density 0.08 to 0.12 g/cm³ × 50% carbon. Field cores will replace these default values.</p>
+        <p>Peat 3 m or deeper (<span data-v="deep"></span> ha) falls under the protection function of the peat ecosystem in Indonesian
+          regulation. That supports rewetting as the intended land use, but it also raises the additionality issue set out in Section 10.</p>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-peat" aria-label="Map of peat depth"></div>
+          <div class="mapcap"><div class="t">Peat depth</div><div class="legend" id="lg-peat"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PRESSURES -->
+<section id="pressures">
+  <div class="wrap">
+    <div class="kicker">6 · Drivers of emissions</div>
+    <h2>Drained, cleared and burned: why the peat is a carbon source today</h2>
+    <div class="sec-grid">
+      <div>
+        <h3>Land cover: only a quarter is still forest</h3>
+        <div class="bars" id="bars-lc"></div>
+        <p>Shrub and open swamp on deep peat dominate the centre and south. They look like former forest that was drained and burned.
+          The forest resource accounts record <span data-v="nsdh_sec"></span> ha of secondary swamp forest, of which
+          <span data-v="nsdh_lost"></span> ha (<span data-v="nsdh_lost_pct"></span>) had become non-forest by the end of the period.
+          The ministry's annual deforestation maps show no deforestation inside the box for 2020 to 2024, so most of the loss
+          happened earlier.</p>
+
+        <h3>Drainage: canals dry the peat out</h3>
+        <p>OpenStreetMap holds <b data-v="km_total"></b> km of mapped channels here: <span data-v="km_canal"></span> km of large canals
+          and <span data-v="km_ditch"></span> km of ditches and drains.</p>
+        <div class="bars" id="bars-drain"></div>
+        <div class="finding warn">The network is dense in farmland (<span data-v="dens_farmed"></span> m per ha) but sparse in the eligible shrub peat
+          (<span data-v="dens_elig"></span> m per ha). Only <b data-v="reach500"></b> of the eligible land lies within 500 m of a mapped channel and
+          <b data-v="reach1000"></b> within 1 km. Either the canals in the shrub peat are under-mapped, or part of it is not actively drained.
+          This is the largest uncertainty in the baseline, and the reason the credit estimate assumes that only 40% to 80% of the area responds to rewetting.</div>
+        <p class="note">At one block every 250 to 500 m, the mapped channels in the eligible land need <span data-v="blocks_lo"></span> to
+          <span data-v="blocks_hi"></span> canal blocks. Final spacing comes from a terrain model of the dome.</p>
+
+        <h3>Fire</h3>
+        <div class="bars" id="bars-fire"></div>
+        <p><span data-v="fire_hvh_pct"></span> of the study area is rated high or very high for fire vulnerability. The very-high class covers the dome centre,
+          where drained shrub peat dominates.</p>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-pressure" aria-label="Map of land cover, drainage and fire"></div>
+          <div class="mapcap"><div class="t" id="cap-pressure">Land cover</div>
+            <div class="chips" id="chips-pressure">
+              <button class="chip on" type="button" data-k="landcover">Land cover</button>
+              <button class="chip" type="button" data-k="drainage">Drainage network</button>
+              <button class="chip" type="button" data-k="fire">Fire vulnerability</button>
+            </div>
+            <div class="legend" id="lg-pressure"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ELIGIBILITY -->
+<section id="eligibility">
+  <div class="wrap">
+    <div class="kicker">7 · Eligibility screen</div>
+    <h2>From <span data-v="aoi"></span> ha to <span data-v="eligible"></span> ha of creditable land</h2>
+    <div class="sec-grid">
+      <div>
+        <p>Each step removes land that cannot carry rewetting credits in the first phase. What remains is drained shrub and open peat
+          on state forest land with no competing tenure process.</p>
+        <h3>Eligibility funnel</h3>
+        <div class="bars" id="bars-funnel"></div>
+        <h3>What was set aside, and why</h3>
+        <div class="tablewrap">
+        <table class="t">
+          <tr><td>Forest on peat</td><td class="n"><span data-v="protect"></span> ha</td><td>Protected as the wet core of the dome. It earns little under rewetting and is a candidate for a later avoided-degradation component.</td></tr>
+          <tr><td>Farmed peat</td><td class="n"><span data-v="farmed"></span> ha</td><td>Left for a later phase. <span data-v="farmed_pptpkh_pct"></span> of it lies in the tenure-settlement programme, and rewetting would displace production.</td></tr>
+          <tr><td>Shrub peat outside the rules</td><td class="n"><span data-v="excluded_rewet"></span> ha</td><td>Outside the forest estate, on released land or in tenure settlement.</td></tr>
+          <tr><td>Mineral soil, water and settlement</td><td class="n"><span data-v="mineral"></span> ha</td><td>Little soil carbon to protect.</td></tr>
+        </table>
+        </div>
+        <h3>What the eligible land looks like</h3>
+        <div id="stack-elig"></div>
+        <div class="finding"><b>It is compact.</b> <span data-v="patch_1k_pct"></span> of the eligible area lies in patches over 1,000 ha and
+          <span data-v="patch_10k_pct"></span> in patches over 10,000 ha. The largest block is <span data-v="patch_largest"></span> ha. Canal blocking
+          only works when a whole hydrological block is managed together, so a compact area matters.</div>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-elig" aria-label="Map of the eligibility screen"></div>
+          <div class="mapcap"><div class="t">Eligibility screen and activity zones</div><div class="legend" id="lg-elig"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TENURE -->
+<section id="tenure">
+  <div class="wrap">
+    <div class="kicker">8 · Land status</div>
+    <h2>One state landholder, a few overlaps to clear</h2>
+    <div class="sec-grid">
+      <div>
+        <p>Three-quarters of the study area is designated forest estate. A carbon project there runs under a forest utilisation or
+          restoration permit, or as a partnership with a social forestry permit holder.</p>
+        <h3>Designations in the study area, and their overlap with the eligible land</h3>
+        <div class="bars" id="bars-status"></div>
+        <p class="note">Light bar: area in the study box. Dark bar: the part inside the eligible land. Designations overlap, so they do not add up.</p>
+        <div class="finding warn">Existing social forestry permits cover <span data-v="sf_elig"></span> ha of the eligible land, and the national park
+          <span data-v="np_elig"></span> ha. Both call for a partnership rather than exclusion. The newest forest-function, utilisation-permit
+          and moratorium maps can only be viewed, not downloaded. They have to be checked against the eligible land, because an
+          existing permit holder would be the natural project proponent.</div>
+        <p>Projects must also be registered in the national registry (SRN-PPI) and follow the national carbon-pricing rules
+          (Presidential Regulation 98/2021 and the forestry carbon-trading regulation 7/2023). The rules on international transfer have
+          changed several times and need to be confirmed during design.</p>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-status" aria-label="Map of land status"></div>
+          <div class="mapcap"><div class="t" id="cap-status"></div>
+            <div class="chips" id="chips-status"></div>
+            <div class="legend"><span><i class="sw" style="background:var(--orange)"></i>Selected designation</span><span><i class="sw outline"></i>Eligible land</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CREDITS -->
+<section id="credits">
+  <div class="wrap">
+    <div class="kicker">9 · Carbon accounting (indicative)</div>
+    <h2>About 1 million credits a year in the central case</h2>
+    <p class="lead">Accounting follows Verra's Wetland Restoration and Conservation rules (VM0007 peat modules), with
+      VM0047 for revegetation. Emission factors are IPCC Tier 1 defaults for tropical organic soils. Peat fire emissions are left out,
+      so the estimate is conservative.</p>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <h3 style="margin-top:0">Emissions per hectare, before and after rewetting</h3>
+        <div class="legend" id="lg-ef"></div>
+        <div id="ef-chart" style="margin-top:8px"></div>
+        <div class="finding" style="margin-bottom:0">Net reduction: <b><span data-v="ef_net"></span> t CO₂e/ha/yr</b>. Rewetting adds a little methane,
+          but the drop in CO₂ from peat oxidation is far larger.</div>
+        <p class="note">IPCC 2013 Wetlands Supplement, Tables 2.1–2.4 (drained shrubland) and 3.1–3.3 (rewetted). CH₄ at a 100-year GWP of 28 (AR5).</p>
+      </div>
+      <div class="card calc">
+        <h3 style="margin-top:0">Scenario calculator</h3>
+        <p style="font-size:14px;color:var(--ink2)">Eligible area <b data-v="eligible"></b> ha × <span data-v="ef_net"></span> t CO₂e/ha/yr, then the three deductions below.</p>
+        <label>Share of the area that reaches a near-surface water table <span id="v-eff"></span><input type="range" id="in-eff" min="20" max="100" step="5" value="60"></label>
+        <label>Leakage deduction <span id="v-leak"></span><input type="range" id="in-leak" min="0" max="20" step="1" value="5"></label>
+        <label>Non-permanence buffer (VCS range 10–60%) <span id="v-buf"></span><input type="range" id="in-buf" min="10" max="60" step="1" value="20"></label>
+        <div class="out">
+          <div><b id="o-yr"></b><small>Mt CO₂e of credits per year once fully rewetted</small></div>
+          <div><b id="o-30"></b><small>Mt CO₂e over 30 years, with a 5-year ramp-up</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:22px">
+      <h3 style="margin-top:0">Credits per year over the crediting period</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--blue-l)"></i>Low to high range</span><span><i class="sw line" style="background:var(--blue)"></i>Central case</span><span><i class="sw line" style="width:18px;background:repeating-linear-gradient(90deg,var(--orange) 0 6px,transparent 6px 9px)"></i>Custom scenario</span></div>
+      <svg class="chart" id="cr-chart" viewBox="0 0 760 270" role="img" aria-label="Credits per year over 30 years"></svg>
+      <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Scenario</th><th class="n">Area responding</th><th class="n">Leakage</th><th class="n">Buffer</th><th class="n">Credits per year</th><th class="n">30-year total</th></tr></thead>
+        <tbody id="tb-scen"></tbody>
+      </table>
+      </div>
+      <p class="note">A 2027 start and a 30-year crediting period are assumed. Rewetting is phased in over the first five years.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ADDITIONALITY & RISK -->
+<section id="risk">
+  <div class="wrap">
+    <div class="kicker">10 · Additionality, permanence and leakage</div>
+    <h2>Additionality and fire are the risks that decide whether credits can be issued</h2>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="margin-top:0"><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Additionality</span></h3>
+        <p><b><span data-v="folu_elig"></span> ha (<span data-v="folu_elig_pct"></span>)</b> of the eligible land sits in FOLU Net Sink 2030 operational plan
+          code RO 10. Across the whole box, the plan covers <span data-v="folu_pct"></span> of the land.</p>
+        <p><span data-v="elig_deep_pct"></span> of the eligible land is peat 3 m or deeper. Indonesian peat regulation (PP 71/2014 as amended by PP 57/2016)
+          already requires damaged peat in the protection function to be restored.</p>
+        <p>The project therefore has to show regulatory surplus: the duty is not enforced or funded here, and the plan has no budget at this site.
+          It also has to be nested in national accounting so the same tonnes are not counted twice. The meaning of code RO 10 must be checked
+          against the plan decree (SK.168/2022).</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0"><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>Permanence</span></h3>
+        <p>Every hectare of the eligible land is rated high or very high for fire vulnerability, <span data-v="elig_vh"></span> ha of it very high.
+          <span data-v="elig_edge"></span> ha (<span data-v="elig_edge_pct"></span>) lies within 1 km of farmland, where fire is used to clear land.</p>
+        <p>Wet peat does not burn, so rewetting is itself the main fire measure. The design rewets the very-high class first and adds community fire
+          brigades and hotspot alerts. A non-permanence buffer of 15% to 30% is assumed; the VCS risk tool allows 10% to 60%.</p>
+        <h3><span class="rating r-good"><i class="fas fa-circle-check"></i>Leakage</span></h3>
+        <p>Farmed peat is excluded, so rewetting does not displace plantations or crops. The remaining leakage path is fire-based farming and fishing in
+          the shrub peat, covered by a 0% to 10% deduction.</p>
+      </div>
+    </div>
+    <h3>Risk register</h3>
+    <div class="tablewrap">
+    <table class="t boxed">
+      <thead><tr><th>Risk</th><th>Rating</th><th>Spatial signal</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Peat fire reverses carbon gains</td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>High</span></td><td><span data-v="elig_vh_pct"></span> of the eligible land is in the very-high fire class</td><td>Rewet very-high areas first, fire brigades, hotspot alerts, buffer</td></tr>
+        <tr><td>Double counting with FOLU Net Sink 2030</td><td><span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>High</span></td><td>RO 10 covers <span data-v="folu_elig_pct"></span> of the eligible land</td><td>Engage the ministry early, nest the project, document the funding gap</td></tr>
+        <tr><td>Drained share smaller than assumed</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>Only <span data-v="reach1000"></span> of the eligible land is within 1 km of a mapped canal</td><td>Canal inventory from imagery, dipwells, InSAR subsidence</td></tr>
+        <tr><td>Tenure and permit overlaps</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>Social forestry and park overlaps; permit maps view-only</td><td>Visual permit check, partnerships with rights holders</td></tr>
+        <tr><td>Hydrology extends beyond the box</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>The dome continues past the study boundary</td><td>Use the official peat hydrological unit (KHG) as the design boundary</td></tr>
+        <tr><td>Community opposition to canal blocking</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>Canals are used for transport and farm access</td><td>FPIC, benefit sharing, boat passes, paludiculture</td></tr>
+        <tr><td>Map scale and age</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Medium</span></td><td>National maps at 1:50,000 to 1:250,000</td><td>Field validation, 2015–2025 satellite change analysis</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CO-BENEFITS -->
+<section id="cobenefits">
+  <div class="wrap">
+    <div class="kicker">11 · Biodiversity co-benefits</div>
+    <h2>Seven protected species, two of them Critically Endangered</h2>
+    <div class="sec-grid">
+      <div>
+        <p>The protected-wildlife maps place seven protected species inside the box. Their mapped ranges are mostly in the remaining forest, which the design
+          protects. Rewetting the shrub peat around it reduces fire at the forest edge and reconnects habitat. A Climate, Community and Biodiversity (CCB)
+          label is worth considering.</p>
+        <div class="tablewrap">
+        <table class="t"><thead><tr><th>Species</th><th>IUCN</th><th class="n">Range in box</th><th class="n">In eligible land</th></tr></thead>
+          <tbody id="tb-species"></tbody></table>
+        </div>
+        <p class="note">A national park also reaches into the box (<span data-v="np"></span> ha of its zoning). Work near it needs the park authority's agreement.</p>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-habitat" aria-label="Map of protected species ranges"></div>
+          <div class="mapcap"><div class="t" id="cap-habitat"></div><div class="chips" id="chips-habitat"></div>
+            <div class="legend"><span><i class="sw" style="background:var(--green)"></i>Mapped range</span><span><i class="sw outline"></i>Eligible land</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MRV -->
+<section id="mrv">
+  <div class="wrap">
+    <div class="kicker">12 · Monitoring, reporting and verification</div>
+    <h2>A field network that can be costed today</h2>
+    <div class="sec-grid">
+      <div>
+        <p>For a rewetting project, the key monitoring variable is the <b>water table</b>, because peat emissions are calculated from it.
+          Biomass plots track revegetation, and satellites track land cover, fire and surface wetness between field visits.</p>
+        <h3>Biomass plots: <span data-v="plots"></span> in four strata</h3>
+        <div class="bars" id="bars-plots"></div>
+        <p class="note">Stratified random sampling (Cochran) with Neyman allocation, ±10% precision at 95% confidence and indicative carbon densities.
+          Nested circular plots of 12.62 m, 5.64 m and 1 m radius. Points are at least 2 km apart and 100 m inside their stratum.</p>
+        <h3>Water table: <span data-v="transects"></span> dipwell transects</h3>
+        <p><span data-v="transects_r"></span> transects run across canals inside the eligible land, and 4 run in forest on peat as a wet reference. Each has dipwells at
+          25, 50, 100, 200 and 400 m from the canal, so the drawdown curve and the effect of each block can be measured.</p>
+        <h3>Monitoring plan</h3>
+        <div class="tablewrap">
+        <table class="t">
+          <thead><tr><th>Variable</th><th>Method</th><th>Frequency</th></tr></thead>
+          <tbody>
+            <tr><td>Water table</td><td>Dipwells with loggers on transects</td><td>Monthly; loggers hourly</td></tr>
+            <tr><td>Peat depth, bulk density, carbon</td><td>Auger transects and cores</td><td>Baseline, then every 5 years</td></tr>
+            <tr><td>Subsidence</td><td>Subsidence poles; Sentinel-1 InSAR</td><td>Annual</td></tr>
+            <tr><td>Biomass</td><td>Plot remeasurement</td><td>Every 5 years</td></tr>
+            <tr><td>Land cover and regrowth</td><td>Sentinel-2 / Landsat classification</td><td>Annual</td></tr>
+            <tr><td>Fire</td><td>VIIRS and MODIS hotspots; burned-area mapping</td><td>Daily alerts; after each dry season</td></tr>
+            <tr><td>Canal blocks</td><td>Mapped inventory and condition checks</td><td>Twice a year</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">Field lists: <a href="outputs/sampling/plots.csv">plots.csv</a> · <a href="outputs/sampling/dipwells.csv">dipwells.csv</a> · <a href="outputs/sampling/mrv_network.geojson">mrv_network.geojson</a></p>
+      </div>
+      <div class="sticky">
+        <div class="mapbox"><div class="map" id="map-mrv" aria-label="Map of the field monitoring network"></div>
+          <div class="mapcap"><div class="t">Field monitoring network (draft)</div><div class="legend" id="lg-mrv"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONCLUSION -->
+<section id="conclusion">
+  <div class="wrap">
+    <div class="kicker">13 · Conclusion and next steps</div>
+    <h2>The landscape can carry a peat rewetting carbon project</h2>
+    <div class="concl">
+      <div class="card">
+        <p><b>The site is suitable for a carbon project, and its carbon is in the peat.</b> The dome stores about <span data-v="stock_lo"></span> to
+          <span data-v="stock_hi"></span> million t C, mostly 3 to 5 m deep. Drainage and past fires have turned it into a source of emissions:
+          drained shrub peat releases about <span data-v="ef_base"></span> t CO₂e per hectare per year, and will keep doing so while the canals stay open.</p>
+        <p><b>Peat rewetting with revegetation is the project type that fits.</b> Forest loss is not the main source of emissions, and official maps
+          record no deforestation inside the area for 2020 to 2024, so REDD would rest on a weak baseline. Blocking canals and replanting
+          <span data-v="eligible"></span> ha of drained shrub peat in the state forest estate addresses the source directly. At IPCC Tier 1 factors this
+          gives about <span data-v="cr_mid"></span> Mt CO₂e of credits a year in the central case (<span data-v="cr_low"></span> to <span data-v="cr_high"></span>),
+          or <span data-v="cr30_mid"></span> Mt over a 30-year crediting period.</p>
+        <p><b>Two risks decide whether the credits can be issued.</b> <span data-v="folu_elig_pct"></span> of the project area lies in a FOLU Net Sink 2030
+          plan unit and <span data-v="elig_deep_pct"></span> is legally protected deep peat, so additionality has to be shown against government programmes
+          and the project nested in national accounting. All of the area is high or very-high fire risk, which makes fire control part of the carbon
+          design. The drained share and the permit overlaps need confirming but are not barriers. The area is compact and the field network is ready
+          to cost, so the project can move to a full feasibility study.</p>
+      </div>
+      <div class="card">
+        <dl class="facts">
+          <dt>Feasibility</dt><dd>Feasible, subject to four conditions</dd>
+          <dt>Project type</dt><dd>Peat rewetting with revegetation: Verra VCS, WRC (Restoring Wetland Ecosystems) combined with ARR</dd>
+          <dt>Methodology</dt><dd>VM0007 peat modules and VM0047; Verra's tropical peatland methodology once approved</dd>
+          <dt>Project area</dt><dd><span data-v="eligible"></span> ha of drained shrub peat in the state forest estate</dd>
+          <dt>Credits</dt><dd><span data-v="cr_mid"></span> Mt CO₂e/yr central (<span data-v="cr_low"></span> to <span data-v="cr_high"></span>); <span data-v="cr30_mid"></span> Mt over 30 years</dd>
+          <dt>Key risks</dt><dd>Additionality against FOLU Net Sink 2030; peat fire</dd>
+          <dt>Later phases</dt><dd>Conservation of <span data-v="protect"></span> ha of forest on peat; rewetting of farmed peat</dd>
+          <dt>Next step</dt><dd>Full feasibility study with a field campaign, FPIC and a financial model</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h3 id="next" style="margin-top:34px;font-family:'Fraunces',serif;font-size:22px">Next steps: from desk study to Project Description</h3>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <h3 style="margin-top:0">GIS and MRV work plan</h3>
+        <div class="tablewrap">
+        <table class="t">
+          <thead><tr><th>Analysis</th><th>Why it matters</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Eligibility screen (peat × land cover × land status)</td><td>Defines the creditable area</td><td><span class="tag done">Done</span></td></tr>
+            <tr><td>Drainage network and canal reach</td><td>Shows where peat is drained; sizes canal blocking</td><td><span class="tag done">Done, partial data</span></td></tr>
+            <tr><td>Plot and dipwell network</td><td>Field campaign ready to cost</td><td><span class="tag done">Draft</span></td></tr>
+            <tr><td>Land-cover change 2015–2025 (Sentinel-2 / Landsat)</td><td>Baseline trend; removes land cleared in the last 10 years from revegetation credits</td><td><span class="tag ready">Code ready</span></td></tr>
+            <tr><td>Canal inventory from high-resolution imagery</td><td>Fills mapping gaps; final block count</td><td><span class="tag">Planned</span></td></tr>
+            <tr><td>Burn-scar history (MODIS, VIIRS, Sentinel-2)</td><td>Fire baseline and buffer score</td><td><span class="tag">Planned</span></td></tr>
+            <tr><td>Terrain model of the dome; official KHG boundary</td><td>Block spacing and design boundary</td><td><span class="tag">Planned</span></td></tr>
+            <tr><td>Sentinel-1 InSAR subsidence and wetness</td><td>Independent check on oxidation; MRV between field visits</td><td><span class="tag">Planned</span></td></tr>
+            <tr><td>Permit and moratorium map check</td><td>Confirms the proponent and exclusions</td><td><span class="tag">Planned</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Workstreams outside GIS</h3>
+        <div class="card">
+          <p><b>Community and FPIC.</b> Map villages, customary groups, social forestry holders and landholders on farmed peat. Run a Free, Prior and
+            Informed Consent process before design. It must cover how canal blocking affects transport and farming, and how carbon revenue is shared.</p>
+          <p><b>Financial model.</b> Costs of <span data-v="blocks_lo"></span> to <span data-v="blocks_hi"></span> canal blocks, revegetation, fire management, MRV and
+            validation, against carbon price scenarios. The output is a break-even price and the investment needed.</p>
+          <p><b>Regulatory.</b> Confirm the FOLU Net Sink codes, the permit route and the national registry steps.</p>
+          <p><b>Documents.</b> Project Idea Note, then the VCS Project Description and validation.</p>
+        </div>
+        <p class="note">The peat dome continues outside the study box. Once the hydrological unit is mapped, a grouped project or a larger landscape design could add area.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ METHODS -->
+<section id="methods">
+  <div class="wrap">
+    <div class="kicker">14 · Methods, assumptions and data</div>
+    <details class="methods" open>
+      <summary>Scope of the assessment</summary>
+      <p style="max-width:860px">This is a desk-based technical feasibility assessment built from public spatial data. No field measurements or
+        cost data were used. The study area is a rectangular analysis window of <span data-v="aoi"></span> ha placed over the peat dome. It is not
+        a project boundary: the boundary of a project would follow the official peat hydrological unit (KHG). Place names and administrative codes
+        are not shown. Community consent (FPIC) and financial viability are outside this scope and are set out as next steps.</p>
+    </details>
+    <details class="methods">
+      <summary>Methodology screening</summary>
+      <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Verra methodology</th><th>Role here</th><th>Applies?</th></tr></thead>
+        <tbody>
+          <tr><td>VM0007 REDD+ Methodology Framework, peat modules (WRC)</td><td>Main framework for drained and rewetted tropical peat</td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Yes</span></td></tr>
+          <tr><td>VM0047 Afforestation, Reforestation and Revegetation</td><td>Revegetation of rewetted shrub land; ARR on drained peat must be combined with rewetting</td><td><span class="rating r-good"><i class="fas fa-circle-check"></i>Yes, supporting</span></td></tr>
+          <tr><td>VM0048 Reducing Emissions from Deforestation and Forest Degradation</td><td>Avoided deforestation of the remaining forest</td><td><span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>Limited: no official deforestation 2020–2024</span></td></tr>
+          <tr><td>VM0036 Rewetting Drained Peatlands</td><td>Temperate peatlands only</td><td><span class="rating r-na"><i class="fas fa-circle-xmark"></i>No</span></td></tr>
+          <tr><td>VM0027 Rewetting Drained Tropical Peatlands</td><td>Inactivated by Verra in 2023</td><td><span class="rating r-na"><i class="fas fa-circle-xmark"></i>No</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">Verra is developing a Methodology for Tropical Peatland Conservation and Restoration that will replace the VM0007 peat modules. Its status should be checked at design stage.</p>
+    </details>
+    <details class="methods">
+      <summary>Emission factors and assumptions</summary>
+      <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>CO₂ from drained shrubland on peat</td><td>5.3 t CO₂-C/ha/yr (95% CI −0.7 to 9.5)</td><td>IPCC 2013 WS, Table 2.1</td></tr>
+          <tr><td>DOC, drained / rewetted</td><td>0.82 / 0.51 t C/ha/yr</td><td>Tables 2.2, 3.2</td></tr>
+          <tr><td>CH₄ drained land; ditches</td><td>4.9 kg CH₄/ha/yr; 2,259 kg CH₄/ha of ditch × 2% ditch area</td><td>Tables 2.3, 2.4</td></tr>
+          <tr><td>CO₂ / CH₄ rewetted</td><td>0 t CO₂-C; 41 kg CH₄-C/ha/yr</td><td>Tables 3.1, 3.3</td></tr>
+          <tr><td>GWP of CH₄</td><td>28</td><td>IPCC AR5, 100-year</td></tr>
+          <tr><td>Peat bulk density; carbon content</td><td>0.08–0.12 g/cm³; 50%</td><td>Common Southeast Asian values; to be measured</td></tr>
+          <tr><td>Biomass carbon per stratum</td><td>Forest 140 ± 48, shrub 45 ± 22, plantation 38 ± 18, agriculture 25 ± 14 t C/ha</td><td>Indicative literature values; to be replaced by pilot plots</td></tr>
+          <tr><td>Canal block spacing</td><td>250–500 m</td><td>Planning range; final design from a terrain model</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </details>
+    <details class="methods">
+      <summary>Data sources and processing</summary>
+      <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Dataset</th><th>Provider</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Peat map (Peta Lahan Gambut)</td><td>BIG Satu Peta</td><td>Peat extent and depth</td></tr>
+          <tr><td>Land cover RBI 1:50,000</td><td>BIG Satu Peta</td><td>Land cover, zones, strata</td></tr>
+          <tr><td>Designated and released forest estate, social forestry (2024)</td><td>BIG Satu Peta</td><td>Land status</td></tr>
+          <tr><td>Forest resource accounts (NSDH), fire vulnerability, critical land, conservation zoning</td><td>BIG Satu Peta</td><td>Change, risk, national park</td></tr>
+          <tr><td>Tenure settlement (PPTPKH Rev. IV), FOLU Net Sink 2030 plans, protected wildlife, deforestation 2020–2024</td><td>Ministry of Forestry, Geoportal Planologi</td><td>Land status, additionality, biodiversity</td></tr>
+          <tr><td>Canals, drains and ditches</td><td>© OpenStreetMap contributors (ODbL)</td><td>Drainage network</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">Every layer was clipped to the study box. Areas were computed in an equal-area projection (EPSG:6933) and distances in UTM 49S.
+        Map geometry on this page is generalised to about 45 m; the figures come from the full-resolution data. Place names, administrative codes and
+        decree numbers were removed from all data.</p>
+    </details>
+    <details class="methods">
+      <summary>References</summary>
+      <ul class="clean" style="font-size:14px">
+        <li>IPCC (2014). <i>2013 Supplement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories: Wetlands</i>, Chapters 2 and 3.</li>
+        <li>IPCC (2006). <i>Guidelines for National Greenhouse Gas Inventories</i>, Volume 4 (AFOLU).</li>
+        <li>The Nature Conservancy (2024). <i>Carbon Toolkit: Project Feasibility Template</i>, v1.2.</li>
+        <li>Verra. VM0007, VM0047, VM0048, VM0036; <i>AFOLU Non-Permanence Risk Tool</i>; VCS Standard.</li>
+        <li>Cochran, W.G. (1977). <i>Sampling Techniques</i>, 3rd ed.</li>
+        <li>Winrock International. <i>Standard Operating Procedures for Terrestrial Carbon Measurement</i>.</li>
+        <li>Ministry of Environment and Forestry (2022). <i>Rencana Operasional Indonesia's FOLU Net Sink 2030</i>.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Created by <b>M Ihsanur Adib</b> · <a href="https://github.com/ihsanuradib">github.com/ihsanuradib</a></p>
+    <p>Desk-based feasibility assessment. Not a registered or proposed Verra project.</p>
+    <p>Data: BIG Satu Peta; Kementerian Kehutanan Geoportal Planologi; © OpenStreetMap contributors (ODbL). Basemaps: © Esri. Layers retrieved November 2026.</p>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+window.printReport = () => window.print();
+document.addEventListener('DOMContentLoaded', () => {
+  const S = window.FEAS, G = window.FEAS_GEO;
+  if (!S || !G) return;
+  const C = {blue: '#2a78d6', blueL: '#86b6ef', orange: '#eb6834', green: '#008300', yellow: '#eda100', violet: '#6250d6',
+             neutral: '#a3a29b', neutralL: '#d6d5cf', ink: '#0b0b0b', ink2: '#52514e', surface: '#fcfcfb', aqua: '#1baf7a',
+             peat: {'1-2 m': '#d4a373', '2-3 m': '#a9743f', '3-5 m': '#7a4e24', '5-7 m': '#4a2e14', none: '#d9d8d3'},
+             fire: {'Moderate': '#eea36b', 'High': '#d9622b', 'Very high': '#9a3412'}};
+
+  // ---------------------------------------------------------------- numbers
+  const fmt = (x, d = 0) => Number(x).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const r = (x, n = 100) => Math.round(x / n) * n;
+  const rr = x => Math.abs(x) < 1000 ? Math.round(x) : r(x);
+  const pct = (a, b, d = 0) => (100 * a / b).toFixed(d) + '%';
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const A = S.aoi_ha, E = S.eligible_ha, lc = S.landcover_ha, st = S.status_ha, ov = S.eligible_overlap_ha,
+        dr = S.drainage, sc = S.scenarios, z = S.zones_ha, ef = S.ef_totals;
+  const km = dr.km_by_type, kz = dr.km_by_zone;
+  const nsdhSec = S.nsdh_change_ha['20051->20051'] + S.nsdh_change_ha['20051->4000'];
+  const Mt = x => (x / 1e6).toFixed(2), Mt1 = x => (x / 1e6).toFixed(1);
+  const V = {
+    aoi: fmt(r(A)), peat: fmt(r(S.peat_ha)), peat_pct: pct(S.peat_ha, A), deep: fmt(r(S.deep_peat_ha)),
+    stock_lo: fmt(r(S.peat_carbon_MtC['0.08'], 10)), stock_hi: fmt(r(S.peat_carbon_MtC['0.12'], 10)),
+    stock_mid: fmt(r(S.peat_carbon_MtC['0.1'], 10)), stock_co2: (r(S.peat_carbon_MtC['0.1'], 10) * 44 / 12 / 1000).toFixed(1),
+    eligible: fmt(r(E)), eligible_pct_aoi: pct(E, A), excluded_rewet: fmt(r(S.excluded_rewet_ha)),
+    protect: fmt(r(z.protect)), farmed: fmt(r(z.farmed)), mineral: fmt(r(A - S.peat_ha)),
+    farmed_pptpkh_pct: pct(S.zone_overlap_ha.farmed.pptpkh, z.farmed),
+    elig_deep_pct: pct(ov.deep_peat, E), elig_vh: fmt(r(ov.very_high_fire)), elig_vh_pct: pct(ov.very_high_fire, E),
+    elig_high_pct: pct(S.eligible_fire_ha.High, E),
+    elig_edge: fmt(r(S.eligible_within_1km_of_farmland_ha)), elig_edge_pct: pct(S.eligible_within_1km_of_farmland_ha, E),
+    patch_count: S.eligible_patches.count, patch_largest: fmt(r(S.eligible_patches.largest_ha)),
+    patch_1k_pct: pct(S.eligible_patches.ha_in_patches_over_1000, E), patch_10k_pct: pct(S.eligible_patches.ha_in_patches_over_10000, E),
+    folu_elig: fmt(r(ov.folu)), folu_elig_pct: pct(ov.folu, E), folu_pct: pct(st.folu, A),
+    sf_elig: fmt(r(ov.social_forestry)), np_elig: fmt(r(ov.national_park)), sf: fmt(r(st.social_forestry)), np: fmt(r(st.national_park)),
+    fire_hvh_pct: pct(S.fire_ha.High + S.fire_ha['Very high'], A),
+    km_total: fmt(r(sum(km), 10)), km_canal: fmt(r(km.canal || 0, 1)), km_ditch: fmt(r((km.ditch || 0) + (km.drain || 0), 10)),
+    dens_farmed: (sum(kz.farmed) * 1000 / z.farmed).toFixed(0), dens_elig: dr.eligible_density_m_per_ha.toFixed(1),
+    reach500: pct(dr.eligible_share_within_m['500'], 1), reach1000: pct(dr.eligible_share_within_m['1000'], 1),
+    blocks_lo: fmt(r(dr.blocks_indicative[0], 10)), blocks_hi: fmt(r(dr.blocks_indicative[1], 10)),
+    nsdh_sec: fmt(r(nsdhSec)), nsdh_lost: fmt(r(S.nsdh_change_ha['20051->4000'])), nsdh_lost_pct: pct(S.nsdh_change_ha['20051->4000'], nsdhSec),
+    ef_net: ef.net.toFixed(1), ef_base: ef.baseline.toFixed(1),
+    cr_low: Mt(sc.Low.credits_tco2e_yr), cr_mid: Mt(sc.Central.credits_tco2e_yr), cr_high: Mt(sc.High.credits_tco2e_yr),
+    cr30_low: Mt1(sc.Low.credits_30yr), cr30_mid: Mt1(sc.Central.credits_30yr), cr30_high: Mt1(sc.High.credits_30yr),
+    plots: S.sampling.plots, dipwells: S.sampling.dipwells, transects: S.sampling.transects, transects_r: S.sampling.transects - 4,
+  };
+  document.querySelectorAll('[data-v]').forEach(el => {
+    const v = V[el.dataset.v];
+    el.textContent = v === undefined ? '?' : v;
+  });
+
+  // ---------------------------------------------------------------- tooltip
+  const tip = document.getElementById('tip');
+  const showTip = (html, x, y) => {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(4, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+    tip.style.top = (y - h - 12 < 4 ? y + 16 : y - h - 12) + 'px';
+  };
+  const hideTip = () => { tip.style.opacity = 0; };
+  document.addEventListener('mousemove', e => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) showTip(t.dataset.tip, e.clientX, e.clientY);
+    else if (!(e.target.closest && e.target.closest('#cr-chart'))) hideTip();
+  });
+
+  // ---------------------------------------------------------------- bar lists
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function bars(id, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(d => d.v));
+    document.getElementById(id).innerHTML = rows.map(d => {
+      const inner = d.v2 !== undefined
+        ? `<div class="bl-bar" style="width:${100 * d.v / max}%;background:${C.blueL};position:relative">
+             <div class="bl-bar" style="position:absolute;left:0;top:0;width:${d.v ? 100 * d.v2 / d.v : 0}%;background:${d.color}"></div></div>`
+        : `<div class="bl-bar" style="width:${100 * d.v / max}%;background:${d.color}"></div>`;
+      return `<div class="bl-row" data-tip="${esc(d.tip || `<b>${d.label}</b><br>${fmt(rr(d.v))} ha`)}">
+        <div class="bl-label">${d.label}${d.sub ? `<small>${d.sub}</small>` : ''}</div>
+        <div class="bl-track">${inner}</div>
+        <div class="bl-val">${d.text !== undefined ? d.text : fmt(r(d.v)) + ' ha'}${d.small ? `<small>${d.small}</small>` : ''}</div></div>`;
+    }).join('');
+  }
+
+  bars('bars-peat', ['1-2 m', '2-3 m', '3-5 m', '5-7 m'].map(k => ({label: k, v: S.peat_depth_ha[k], color: C.peat[k], small: pct(S.peat_depth_ha[k], S.peat_ha)}))
+    .concat([{label: 'Tidal backswamp', sub: 'no depth class', v: S.peat_no_depth_ha, color: C.peat.none, small: pct(S.peat_no_depth_ha, S.peat_ha)}]));
+
+  const lcRows = [['Forest', C.green], ['Shrub and open swamp', C.yellow], ['Plantation', C.violet], ['Agriculture', C.violet], ['Water and settlement', C.neutral]];
+  bars('bars-lc', lcRows.map(([k, c]) => ({label: k, v: lc[k], color: c, small: pct(lc[k], A)})));
+
+  const zoneName = {farmed: 'Farmed peat', rewet: 'Shrub and open peat', eligible: 'of which eligible land', protect: 'Forest on peat'};
+  bars('bars-drain', ['farmed', 'rewet', 'eligible', 'protect'].map(k => {
+    const len = sum(kz[k]), area = k === 'eligible' ? E : z[k], dens = (len * 1000 / area).toFixed(1);
+    return {label: zoneName[k], v: len, color: k === 'eligible' ? C.blue : C.ink2, text: fmt(r(len, 10)) + ' km', small: dens + ' m/ha',
+            tip: `<b>${zoneName[k]}</b><br>${fmt(r(len, 10))} km of mapped channels<br>${dens} m per ha`};
+  }));
+
+  bars('bars-fire', ['Moderate', 'High', 'Very high'].map(k => ({label: k, v: S.fire_ha[k], color: C.fire[k], small: pct(S.fire_ha[k], A)})));
+
+  const fn = S.funnel;
+  bars('bars-funnel', fn.map((d, i) => {
+    const drop = i ? fn[i - 1].ha - d.ha : 0;
+    return {label: d.step, sub: d.rule, v: d.ha, color: i === fn.length - 1 ? C.blue : C.blueL,
+            small: i ? '−' + fmt(rr(drop)) + ' ha' : '',
+            tip: `<b>${d.step}</b><br>${fmt(r(d.ha))} ha${i ? `<br>removed at this step: ${fmt(rr(drop))} ha` : ''}`};
+  }));
+
+  const stOrder = ['estate', 'folu', 'released', 'pptpkh', 'social_forestry', 'national_park'];
+  const stElig = {estate: E, folu: ov.folu, released: 0, pptpkh: 0, social_forestry: ov.social_forestry, national_park: ov.national_park};
+  bars('bars-status', stOrder.map(k => ({label: S.status_labels[k], v: st[k], v2: stElig[k], color: C.blue,
+    small: fmt(r(stElig[k])) + ' eligible',
+    tip: `<b>${S.status_labels[k]}</b><br>${fmt(r(st[k]))} ha in the box (${pct(st[k], A)})<br>${fmt(r(stElig[k]))} ha in the eligible land`})));
+
+  bars('bars-plots', Object.entries(S.sampling.allocation).map(([k, n]) => ({label: k, v: n, color: C.ink2, text: n + ' plots',
+    small: fmt(r(lc[k])) + ' ha', tip: `<b>${k}</b><br>${n} plots over ${fmt(r(lc[k]))} ha`})));
+
+  // 100% stacks: eligible land by depth and by fire class
+  function stack(id, rows) {
+    document.getElementById(id).innerHTML = rows.map(row => {
+      const tot = row.parts.reduce((a, p) => a + p.v, 0);
+      const parts = row.parts.filter(p => p.v / tot > 0.002);
+      return `<div class="stack-row"><div class="h"><span>${row.label}</span><span style="color:var(--muted)">${fmt(r(tot))} ha</span></div>
+        <div class="stack">${parts.map(p => `<div data-tip="<b>${p.k}</b><br>${fmt(r(p.v))} ha (${pct(p.v, tot)})" style="width:${100 * p.v / tot}%;background:${p.c}"></div>`).join('')}</div>
+        <div class="legend">${parts.map(p => `<span><i class="sw" style="background:${p.c}"></i>${p.k} ${pct(p.v, tot)}</span>`).join('')}</div></div>`;
+    }).join('');
+  }
+  stack('stack-elig', [
+    {label: 'Peat depth', parts: ['1-2 m', '2-3 m', '3-5 m', '5-7 m'].map(k => ({k, v: S.eligible_depth_ha[k], c: C.peat[k]}))},
+    {label: 'Fire vulnerability', parts: ['Moderate', 'High', 'Very high'].map(k => ({k, v: S.eligible_fire_ha[k], c: C.fire[k]}))},
+  ]);
+
+  // species table
+  const sp = S.species.slice().sort((a, b) => b.ha - a.ha);
+  document.getElementById('tb-species').innerHTML = sp.map(s =>
+    `<tr><td>${s.name}<br><small style="color:var(--muted)"><i>${s.latin}</i></small></td><td>${s.iucn}</td>
+     <td class="n">${fmt(r(s.ha))} ha</td><td class="n">${fmt(r(s.eligible_ha))} ha</td></tr>`).join('');
+
+  // ---------------------------------------------------------------- emission factor chart
+  const efParts = [['CO2 from peat oxidation', C.blue, 'CO₂ from peat oxidation'], ['Dissolved organic carbon', C.orange, 'Dissolved organic carbon'], ['CH4', C.aqua, 'Methane']];
+  const efVal = (side, key) => key === 'CH4'
+    ? Object.entries(S.ef_tco2e_ha_yr[side]).filter(([k]) => k.startsWith('CH4')).reduce((a, [, v]) => a + v, 0)
+    : (S.ef_tco2e_ha_yr[side][key] || 0);
+  document.getElementById('lg-ef').innerHTML = efParts.map(([, c, l]) => `<span><i class="sw" style="background:${c}"></i>${l}</span>`).join('');
+  document.getElementById('ef-chart').innerHTML = [['Drained (baseline)', 'baseline'], ['Rewetted (project)', 'project']].map(([lab, side]) => {
+    const tot = ef[side];
+    const segs = efParts.map(([k, c, l]) => ({l, c, v: efVal(side, k)})).filter(s => s.v > 0);
+    return `<div class="stack-row"><div class="h"><span>${lab}</span><b>${tot.toFixed(2)} t CO₂e/ha/yr</b></div>
+      <div class="stack" style="height:26px;width:${100 * tot / ef.baseline}%">${segs.map(s =>
+        `<div data-tip="<b>${s.l}</b><br>${s.v.toFixed(2)} t CO₂e/ha/yr" style="flex:${s.v} 0 0;background:${s.c}"></div>`).join('')}</div>
+      <div class="legend">${segs.map(s => `<span>${s.l} ${s.v.toFixed(2)}</span>`).join('')}</div></div>`;
+  }).join('');
+
+  // ---------------------------------------------------------------- credits chart + calculator
+  const ramp = S.ramp, years = ramp.length;
+  const series = (eff, leak, buf) => ramp.map(f => E * ef.net * eff * (1 - leak) * (1 - buf) * f);
+  const scen = Object.fromEntries(Object.entries(sc).map(([k, s]) => [k, series(s.effectiveness, s.leakage, s.buffer)]));
+  document.getElementById('tb-scen').innerHTML = Object.entries(sc).map(([k, s]) =>
+    `<tr><td>${k}</td><td class="n">${Math.round(s.effectiveness * 100)}%</td><td class="n">${Math.round(s.leakage * 100)}%</td><td class="n">${Math.round(s.buffer * 100)}%</td>
+     <td class="n">${fmt(r(s.credits_tco2e_yr, 1000))}</td><td class="n">${Mt1(s.credits_30yr)} million</td></tr>`).join('');
+
+  const svg = document.getElementById('cr-chart');
+  const W = 760, H = 270, m = {l: 52, r: 18, t: 14, b: 40};
+  const yMax = 1.8e6;
+  const X = t => m.l + (t - 1) / (years - 1) * (W - m.l - m.r);
+  const Y = v => H - m.b - v / yMax * (H - m.t - m.b);
+  const path = s => s.map((v, i) => `${i ? 'L' : 'M'}${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let custom = series(0.6, 0.05, 0.2);
+  function drawChart() {
+    let g = '';
+    for (let v = 0; v <= yMax + 1; v += 0.3e6) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e0da"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${(v / 1e6).toFixed(1)}</text>`;
+    [1, 5, 10, 15, 20, 25, 30].forEach(t => g += `<text x="${X(t)}" y="${H - m.b + 17}" text-anchor="middle">${t}</text>`);
+    g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">Year of the crediting period</text>`;
+    g += `<text transform="translate(13,${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle">Mt CO₂e per year</text>`;
+    const band = scen.High.map((v, i) => `${i ? 'L' : 'M'}${X(i + 1)},${Y(v)}`).join('') +
+                 scen.Low.slice().reverse().map((v, i) => `L${X(years - i)},${Y(v)}`).join('') + 'Z';
+    g += `<path d="${band}" fill="${C.blueL}" opacity=".45"/>`;
+    g += `<path d="${path(scen.Central)}" fill="none" stroke="${C.blue}" stroke-width="2"/>`;
+    g += `<path d="${path(custom)}" fill="none" stroke="${C.orange}" stroke-width="2" stroke-dasharray="7 5"/>`;
+    g += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="${C.ink2}" stroke-width="1" opacity="0"/>`;
+    g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>`;
+    svg.innerHTML = g;
+    const hit = svg.querySelector('#hit'), xh = svg.querySelector('#xh');
+    hit.addEventListener('mousemove', e => {
+      const b = svg.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width * W;
+      const t = Math.max(1, Math.min(years, Math.round(1 + (x - m.l) / (W - m.l - m.r) * (years - 1))));
+      xh.setAttribute('x1', X(t)); xh.setAttribute('x2', X(t)); xh.setAttribute('opacity', 1);
+      showTip(`<b>Year ${t}</b><br>High ${Mt(scen.High[t - 1])} Mt<br>Central ${Mt(scen.Central[t - 1])} Mt<br>Low ${Mt(scen.Low[t - 1])} Mt<br>Custom ${Mt(custom[t - 1])} Mt`, e.clientX, e.clientY);
+    });
+    hit.addEventListener('mouseleave', () => { xh.setAttribute('opacity', 0); hideTip(); });
+  }
+  const inEff = document.getElementById('in-eff'), inLeak = document.getElementById('in-leak'), inBuf = document.getElementById('in-buf');
+  function recalc() {
+    const eff = inEff.value / 100, leak = inLeak.value / 100, buf = inBuf.value / 100;
+    document.getElementById('v-eff').textContent = inEff.value + '%';
+    document.getElementById('v-leak').textContent = inLeak.value + '%';
+    document.getElementById('v-buf').textContent = inBuf.value + '%';
+    custom = series(eff, leak, buf);
+    document.getElementById('o-yr').textContent = Mt(custom[years - 1]);
+    document.getElementById('o-30').textContent = Mt1(custom.reduce((a, b) => a + b, 0));
+    drawChart();
+  }
+  [inEff, inLeak, inBuf].forEach(i => i.addEventListener('input', recalc));
+  recalc();
+
+  // ---------------------------------------------------------------- tally
+  const ratings = [...document.querySelectorAll('.score .rating')].map(e => e.className.split(' ')[1]);
+  const count = k => ratings.filter(x => x === k).length;
+  document.getElementById('tally').innerHTML =
+    `<span class="rating r-good"><i class="fas fa-circle-check"></i>${count('r-good')} strengths</span>
+     <span class="rating r-warn"><i class="fas fa-circle-exclamation"></i>${count('r-warn')} need work</span>
+     <span class="rating r-risk"><i class="fas fa-triangle-exclamation"></i>${count('r-risk')} key risks</span>
+     <span class="rating r-na"><i class="fas fa-circle-question"></i>${count('r-na')} not yet assessed</span>`;
+
+  // ---------------------------------------------------------------- nav highlight
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const navObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), {rootMargin: '-45% 0px -50% 0px'});
+  document.querySelectorAll('main section').forEach(s => navObs.observe(s));
+
+  // ---------------------------------------------------------------- maps
+  if (!window.L) return;
+  const LIGHT = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const byKey = (fc, k) => ({type: 'FeatureCollection', features: fc.features.filter(f => f.properties.key === k)});
+  const eligibleFC = byKey(G.eligibility, 'eligible');
+
+  function legend(id, items) {
+    document.getElementById(id).innerHTML = items.map(([c, l, cls]) =>
+      `<span><i class="sw ${cls || ''}" style="background:${c}"></i>${l}</span>`).join('');
+  }
+  function polys(fc, color, o = {}) {
+    return L.geoJSON(fc, {
+      style: f => ({color: C.surface, weight: o.weight ?? 0.5, fillColor: typeof color === 'function' ? color(f) : color,
+                    fillOpacity: o.opacity ?? 0.8}),
+      onEachFeature: (f, l) => l.bindTooltip(`<b>${f.properties.label}</b><br>${fmt(r(f.properties.ha))} ha`, {sticky: true}),
+    });
+  }
+  const outline = () => L.geoJSON(eligibleFC, {style: {color: C.blue, weight: 1.8, fill: false}, interactive: false});
+
+  function lazyMap(id, build) {
+    const el = document.getElementById(id);
+    const make = () => {
+      if (el._made) return;
+      el._made = true;
+      const map = L.map(el, {preferCanvas: true, scrollWheelZoom: false, zoomSnap: 0.25});
+      const light = L.tileLayer(LIGHT, {attribution: 'Basemap &copy; Esri', maxZoom: 16}).addTo(map);
+      const img = L.tileLayer(IMAGERY, {attribution: 'Imagery &copy; Esri', maxZoom: 18});
+      L.control.layers({'Light basemap': light, 'Satellite imagery': img}, null, {position: 'topright'}).addTo(map);
+      const frame = L.polygon(G.aoi[0].map(([x, y]) => [y, x]), {fill: false, color: C.ink, weight: 1.2, dashArray: '5 4', interactive: false});
+      map.fitBounds(frame.getBounds(), {padding: [6, 6]});
+      L.control.scale({imperial: false}).addTo(map);
+      build(map);
+      frame.addTo(map);
+    };
+    el._make = make;
+    new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); make(); } }, {rootMargin: '400px'}).observe(el);
+  }
+  const makeAll = () => document.querySelectorAll('.map').forEach(el => el._make && el._make());
+  window.printReport = () => { makeAll(); setTimeout(() => window.print(), 1500); };
+  window.addEventListener('beforeprint', makeAll);
+
+  // peat
+  legend('lg-peat', ['1-2 m', '2-3 m', '3-5 m', '5-7 m'].map(k => [C.peat[k], k]).concat([[C.peat.none, 'Tidal backswamp'], [C.blue, 'Eligible land', 'outline']]));
+  lazyMap('map-peat', map => { polys(G.peat, f => C.peat[f.properties.key]).addTo(map); outline().addTo(map); });
+
+  // drivers: one theme at a time
+  const lcColor = {Forest: C.green, 'Shrub and open swamp': C.yellow, Plantation: C.violet, Agriculture: C.violet};
+  const pressure = {
+    landcover: {cap: 'Land cover', legend: [[C.green, 'Forest'], [C.yellow, 'Shrub and open swamp'], [C.violet, 'Plantation and agriculture']],
+      layer: () => polys(G.landcover, f => lcColor[f.properties.key])},
+    drainage: {cap: 'Mapped drainage network (OpenStreetMap)',
+      legend: [[C.ink, 'Canal', 'line'], [C.ink2, 'Ditch or drain', 'line'], ['rgba(42,120,214,.35)', 'Eligible land'], ['rgba(98,80,214,.25)', 'Farmed peat']],
+      layer: () => L.layerGroup([
+        polys(eligibleFC, C.blue, {opacity: 0.3, weight: 0}),
+        polys(byKey(G.eligibility, 'farmed'), C.violet, {opacity: 0.22, weight: 0}),
+        L.geoJSON(G.drainage, {style: f => f.properties.key === 'canal' ? {color: C.ink, weight: 2} : {color: C.ink2, weight: 0.7, opacity: 0.85},
+          onEachFeature: (f, l) => l.bindTooltip(`<b>${f.properties.key}</b><br>${fmt(f.properties.km)} km in the box`, {sticky: true})})])},
+    fire: {cap: 'Fire vulnerability', legend: ['Moderate', 'High', 'Very high'].map(k => [C.fire[k], k]).concat([[C.blue, 'Eligible land', 'outline']]),
+      layer: () => L.layerGroup([polys(G.fire, f => C.fire[f.properties.key]), outline()])},
+  };
+  let pMap = null, pLayer = null, pKey = 'landcover';
+  function setPressure(k) {
+    pKey = k;
+    document.querySelectorAll('#chips-pressure .chip').forEach(c => c.classList.toggle('on', c.dataset.k === k));
+    document.getElementById('cap-pressure').textContent = pressure[k].cap;
+    legend('lg-pressure', pressure[k].legend);
+    if (pMap) { if (pLayer) pMap.removeLayer(pLayer); pLayer = pressure[k].layer().addTo(pMap); }
+  }
+  document.querySelectorAll('#chips-pressure .chip').forEach(c => c.addEventListener('click', () => setPressure(c.dataset.k)));
+  setPressure(pKey);
+  lazyMap('map-pressure', map => { pMap = map; setPressure(pKey); });
+
+  // eligibility
+  const eligColor = {eligible: C.blue, protect: C.green, farmed: C.neutral, excluded: C.neutralL};
+  legend('lg-elig', [[C.blue, 'Eligible: drained shrub peat in the forest estate'], [C.green, 'Forest on peat: protect'],
+                     [C.neutral, 'Farmed peat: later phase'], [C.neutralL, 'Shrub peat outside the rules']]);
+  lazyMap('map-elig', map => polys(G.eligibility, f => eligColor[f.properties.key], {opacity: 0.85}).addTo(map));
+
+  // land status: one designation at a time
+  let sMap = null, sLayer = null, sKey = 'estate';
+  const chipsS = document.getElementById('chips-status');
+  chipsS.innerHTML = stOrder.map(k => `<button class="chip" type="button" data-k="${k}">${S.status_labels[k]}</button>`).join('');
+  function setStatus(k) {
+    sKey = k;
+    chipsS.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.k === k));
+    document.getElementById('cap-status').textContent = `${S.status_labels[k]}: ${fmt(r(st[k]))} ha in the box, ${fmt(r(stElig[k]))} ha of the eligible land`;
+    if (sMap) { if (sLayer) sMap.removeLayer(sLayer); sLayer = L.layerGroup([polys(byKey(G.status, k), C.orange, {opacity: 0.55}), outline()]).addTo(sMap); }
+  }
+  chipsS.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setStatus(c.dataset.k)));
+  setStatus(sKey);
+  lazyMap('map-status', map => { sMap = map; setStatus(sKey); });
+
+  // habitat: one species at a time
+  let hMap = null, hLayer = null, hIdx = 0;
+  const chipsH = document.getElementById('chips-habitat');
+  chipsH.innerHTML = sp.map((s, i) => `<button class="chip" type="button" data-k="${i}">${s.name}</button>`).join('');
+  function setHabitat(i) {
+    hIdx = i;
+    const s = sp[i];
+    chipsH.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.k === i));
+    document.getElementById('cap-habitat').textContent = `${s.name} (${s.iucn}): ${fmt(r(s.ha))} ha of mapped range in the box`;
+    if (hMap) { if (hLayer) hMap.removeLayer(hLayer); hLayer = L.layerGroup([polys(byKey(G.habitat, s.local), C.green, {opacity: 0.5}), outline()]).addTo(hMap); }
+  }
+  chipsH.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setHabitat(+c.dataset.k)));
+  setHabitat(hIdx);
+  lazyMap('map-habitat', map => { hMap = map; setHabitat(hIdx); });
+
+  // MRV network
+  legend('lg-mrv', [[C.ink, 'Biomass plot', 'dot'], [C.orange, 'Dipwell', 'dot'], ['rgba(42,120,214,.35)', 'Eligible land'], ['rgba(0,131,0,.3)', 'Forest on peat'], [C.ink2, 'Canal or ditch', 'line']]);
+  lazyMap('map-mrv', map => {
+    polys(eligibleFC, C.blue, {opacity: 0.3, weight: 0}).addTo(map);
+    polys(byKey(G.eligibility, 'protect'), C.green, {opacity: 0.25, weight: 0}).addTo(map);
+    L.geoJSON(G.drainage, {style: {color: C.ink2, weight: 0.6, opacity: 0.6}, interactive: false}).addTo(map);
+    G.dipwells.forEach(([x, y, id, zone, d]) => L.circleMarker([y, x], {radius: 4.5, color: C.surface, weight: 1.5, fillColor: C.orange, fillOpacity: 1})
+      .bindTooltip(`<b>Dipwell ${id}</b><br>${zone} transect, ${d} m from the canal`).addTo(map));
+    G.plots.forEach(([x, y, id, stratum]) => L.circleMarker([y, x], {radius: 5.5, color: C.surface, weight: 2, fillColor: C.ink, fillOpacity: 1})
+      .bindTooltip(`<b>Plot ${id}</b><br>${stratum}`).addTo(map));
+  });
+});
+</script>
+</body>
+</html>

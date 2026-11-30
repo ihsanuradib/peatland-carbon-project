@@ -1,0 +1,22 @@
+# Large GEE raster exports, regenerate from the GEE script
+outputs/gee_exports/*.tif
+outputs/maps/*.tif
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# keep sample/computed outputs (CSV, png, md, geojson) so the report is reproducible-by-view
+!outputs/**/*.csv
+!outputs/**/*.png
+!outputs/**/*.md
+!outputs/**/*.geojson
+
+# Private working files - not part of the published project
+*.pdf
