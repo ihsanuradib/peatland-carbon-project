@@ -4,11 +4,12 @@ A desk-based **feasibility assessment** of a drained **tropical peat landscape**
 carbon project. It assesses whether the site is suitable, which Verra project type fits it (peat
 rewetting with revegetation: WRC Restoring Wetland Ecosystems combined with ARR), how many credits it
 could generate, which risks decide them and how they would be measured. The assessment is published
-as an interactive report page.
+as an interactive page in English and Indonesian that walks through the GIS analysis, with the full
+feasibility report on a separate technical page.
 
 Created by M Ihsanur Adib.
 
-**Live report:** https://ihsanuradib.github.io/peatland-carbon-project/
+**Live page:** https://ihsanuradib.github.io/peatland-carbon-project/ (Indonesian: `index-id.html`, full report: `technical.html`)
 
 > Independent study, not a registered Verra project. The Area of Interest is an illustrative rectangular study box, not a project boundary.
 
@@ -23,7 +24,7 @@ Created by M Ihsanur Adib.
 | Key risks | Additionality (75% of the eligible land in FOLU Net Sink 2030 plan RO 10, peat restoration), fire, drainage evidence |
 | Field design | 67 biomass plots, 24 dipwell transects (120 dipwells), located and exported |
 
-## What the report contains
+## What the technical report contains
 
 1. Executive summary and feasibility conclusion
 2. Project type: each zone matched to a Verra activity and methodology
@@ -62,7 +63,9 @@ drainage download keeps only the waterway type.
 
 ```
 Carbon Project/
-├── index.html                         # the feasibility report (GitHub Pages landing page)
+├── index.html                         # GIS analysis page, English (GitHub Pages landing page)
+├── index-id.html                      # GIS analysis page, Indonesian
+├── technical.html                     # the full feasibility report
 ├── overlay_viewer.html                # interactive Leaflet map: 55 Kemenhut + BIG layers, clipped to the AOI
 ├── data/
 │   ├── layers.js                      # layer catalogue + AOI, shared by the viewer and the scripts
